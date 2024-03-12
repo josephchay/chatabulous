@@ -1,10 +1,19 @@
-import { MainNavbar } from "@/app/(main)/_components/navbar";
+import { MainNavbar } from "@/app/(main)/(navbar)/navbar";
+import { MainChatArea } from "@/app/(main)/(chatarea)/chatarea";
 
 function MainPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center shadow-[inset_0_160px_0_0_#1a1a1a] bg-neutral-50">
-      <div className="relative w-full max-w-[unset] h-screen bg-neutral-50 rounded-none shadow-[0_8px_30px_rgb(0,0,0,0.12)] 2xl:max-w-[1480px] 2xl:h-[760px] 2xl:rounded-md">
+    <div
+      className="min-h-screen flex items-center justify-center bg-neutral-50
+      bg-[url('/assets/imgs/bg-mockup.png')] bg-center bg-no-repeat bg-cover"
+    >
+      <div
+        className="relative w-full max-w-[unset] h-screen 2xl:max-w-[1440px] 2xl:h-[760px] rounded-none 2xl:rounded-2xl
+        bg-neutral-50/90 backdrop-blur-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]
+        flex"
+      >
         <MainNavbar />
+        <MainChatArea />
       </div>
     </div>
   );

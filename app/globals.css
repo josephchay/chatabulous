@@ -27,7 +27,7 @@ body {
 
 @font-face {
   font-family: "Poppins";
-  src: url("/public/fonts/font.otf") format("opentype");
+  src: url("/public/assets/fonts/font.otf") format("opentype");
 }
 
 @layer base {
