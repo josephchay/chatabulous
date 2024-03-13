@@ -1,6 +1,6 @@
 import {FiBell, FiCommand, FiSearch} from "react-icons/fi";
 
-export const MainChatareaHeaderSearchbar = () => {
+export const MainChatareaSearchbar = () => {
   return (
     <div
       className="flex items-center"
@@ -30,7 +30,7 @@ export const MainChatareaHeaderSearchbar = () => {
           size={ 18 }
         />
         <span
-          className="absolute -top-1.5 -right-1.5 bg-red-500 rounded-full w-2 h-2 inline-block"
+          className="inline-block absolute -top-1.5 -right-1.5 bg-red-500 rounded-full w-2 h-2"
         >{ /* Notification Red Ball */ }</span>
       </div>
     </div>

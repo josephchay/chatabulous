@@ -21,16 +21,13 @@ export const MainChatareaRecent = ({
         className="relative mt-4 pb-3"
       >
         <span
-          className="relative z-10 pr-1 text-sm font-medium text-neutral-400"
+          className="relative z-10 pr-1 text-xs font-medium text-neutral-400"
         >
           Recent Directs
         </span>
       </div>
       <div
         className="overflow-y-auto custom-scroll h-full"
-        style={{
-            mask: "linear-gradient(#000, #000, #000, #0000)",
-        }}
       >
         <ul className="list-none">
           {

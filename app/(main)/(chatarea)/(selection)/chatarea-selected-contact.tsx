@@ -2,20 +2,20 @@ import Link from "next/link";
 import {cn} from "@/lib/utils";
 import Image, {StaticImageData} from "next/image";
 
-interface MainChatareaEngagementProps {
+interface MainChatareaSelectedContactProps {
   name: string;
   img: StaticImageData;
 }
 
-export const MainChatareaEngagement = ({
+export const MainChatareaSelectedContact = ({
   name,
   img,
-}: MainChatareaEngagementProps) => {
+}: MainChatareaSelectedContactProps) => {
   return (
     <>
-      <div className="relative mt-8 pb-3">
+      <div className="relative mt-4 pb-3">
         <span
-          className="relative z-10 pr-1 text-sm font-medium text-neutral-400"
+          className="relative z-10 pr-1 text-xs font-medium text-neutral-400"
         >
           Engagement
         </span>

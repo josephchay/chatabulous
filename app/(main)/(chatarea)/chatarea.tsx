@@ -1,13 +1,13 @@
 "use client";
 
-import { MainChatareaActionArea } from "@/app/(main)/(chatarea)/(action)/chatarea-action-area";
+import { MainChatareaActionArea } from "@/app/(main)/(chatarea)/(selection)/chatarea-action-area";
+import {MainChatareaEngagement} from "@/app/(main)/(chatarea)/(engagement)/chatarea-engagement";
 
-import "./(conversation)/testtest.css";
 export const MainChatarea = () => {
   return (
-    <div className="relative w-full">
+    <div className="w-full h-full flex">
       <MainChatareaActionArea />
-      {/*<MainChatConversation />*/}
+      <MainChatareaEngagement />
     </div>
   );
 }

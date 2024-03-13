@@ -9,7 +9,7 @@ export const MainChatareaBreadcrumb = ({
 }: MainChatareaBreadcrumbProps) => {
   return (
     <div
-      className="my-6 text-neutral-400 font-medium"
+      className="text-neutral-400 font-medium"
     >
       { section } / &nbsp;
       <span
