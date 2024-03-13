@@ -1,15 +1,13 @@
 "use client";
 
-import { MainRecentChats } from "@/app/(main)/(chatarea)/(recent-chats)/recent-chats";
-import { MainChatConversation } from "@/app/(main)/(chatarea)/(conversation)/chat-conversation";
+import { MainChatareaActionArea } from "@/app/(main)/(chatarea)/(action)/chatarea-action-area";
 
-export const MainChatArea = () => {
+import "./(conversation)/testtest.css";
+export const MainChatarea = () => {
   return (
-    <div
-      className="w-full"
-    >
-      <MainRecentChats />
-      <MainChatConversation />
+    <div className="relative w-full">
+      <MainChatareaActionArea />
+      {/*<MainChatConversation />*/}
     </div>
   );
 }

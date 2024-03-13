@@ -2,7 +2,7 @@
 
 import { MainLogo } from "@/app/(main)/(navbar)/_components/logo";
 import { MainMenu } from "@/app/(main)/(navbar)/_components/menu";
-import {logoImgPath, logoName} from "@/app/(main)/(navbar)/data";
+import { logoImgPath, logoName } from "@/app/(main)/(navbar)/data";
 
 export const MainNavbar = () => {
   return (

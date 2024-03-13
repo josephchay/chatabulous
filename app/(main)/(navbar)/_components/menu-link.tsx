@@ -34,7 +34,7 @@ export const MenuLink = ({
         className={cn(
           "flex items-center justify-center p-3 text-2xl no-underline relative w-3/5 h-full transition-colors " +
           "ease-in-out",
-          isActive ? "bg-neutral-200 rounded-lg" : "",
+          isActive ? "bg-neutral-200/60 rounded-lg" : "",
         )}
       >
         <div>

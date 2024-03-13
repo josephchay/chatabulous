@@ -47,15 +47,15 @@ export const MenuProfile = () => {
         <Image
           src="/assets/imgs/profiles/p.jpg"
           alt="Profile"
-          width={ 40 }
-          height={ 40 }
+          width={ 80 }
+          height={ 80 }
           onClick={ handleOpen }
-          className="object-cover object-center w-full h-full rounded-md md:rounded-xl"
+          className="object-cover object-center w-full h-full rounded-full"
         />
       </div>
       <div
         className={cn(
-          "absolute bottom-full left-auto md:left-4 right-4 md:right-auto bg-neutral-200 shadow-sm rounded-lg p-4" +
+          "absolute bottom-full left-auto md:left-4 right-4 md:right-auto bg-neutral-200/60 shadow-sm rounded-lg p-4" +
           "origin-bottom-left transition-all ease-in-out",
           isOpen ? "opacity-100 visible scale-100" : "opacity-0 hidden scale-90"
         )}
