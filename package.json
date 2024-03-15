@@ -12,7 +12,6 @@
     "@tailwindui/react": "^0.1.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
-    "emojis-list": "^3.0.0",
     "lucide-react": "^0.321.0",
     "next": "14.1.0",
     "react": "^18",

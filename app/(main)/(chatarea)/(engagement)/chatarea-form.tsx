@@ -3,7 +3,8 @@ import TextareaAutosize from "react-textarea-autosize";
 
 import {attachmentItems, current} from "@/app/(main)/(chatarea)/(engagement)/data";
 import { emojis } from "@/app/_components/icons/emojis";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
+import {useClickOutside} from "@/app/_hooks/useClickOutside";
 
 interface EmojiProps {
   item: string;
@@ -16,10 +17,17 @@ interface EmojiRowProps {
 interface EmojiMenuProps {
   items: string[];
   countPerRow: number;
+  setOpen: (open: boolean) => void;
+}
+
+interface AttachmentMenuProps {
+  items:  {icon: JSX.Element, label: string}[];
+  setOpen: (open: boolean) => void;
 }
 
 interface AttachmentProps {
-  items:  {icon: JSX.Element, label: string}[];
+  icon: JSX.Element;
+  label: string;
 }
 
 const Emoji = ({
@@ -51,10 +59,18 @@ const EmojiRow = ({
 
 const EmojiMenu = ({
   items,
-  countPerRow ,
+  countPerRow,
+  setOpen,
 }: EmojiMenuProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useClickOutside(ref, () => {
+    setOpen(false);
+  });
+
   return (
     <div
+      ref={ ref }
       className="h-60 w-[25rem] absolute bottom-14 overflow-y-auto custom-scroll rounded-lg bg-neutral-100 p-3 select-none"
     >
       {items.reduce((acc: JSX.Element[][], emoji: string, index: number) => {
@@ -80,26 +96,46 @@ const EmojiMenu = ({
 }
 
 const Attachment = ({
-  items,
+  icon,
+  label,
 }: AttachmentProps) => {
   return (
     <div
-      className="absolute bottom-14 flex flex-col rounded-lg p-3 bg-neutral-100"
+      className="flex items-center justify-start p-2 rounded-md text-[.9rem] hover:bg-neutral-200/60 cursor-default"
+    >
+      <div
+        className="mr-2"
+      >
+        { icon }
+      </div>
+      <div>
+        { label }
+      </div>
+    </div>
+  )
+}
+
+const AttachmentMenu = ({
+  items,
+  setOpen,
+}: AttachmentMenuProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useClickOutside(ref, () => {
+    setOpen(false);
+  });
+
+  return (
+    <div
+      ref={ ref }
+      className="absolute bottom-14 flex flex-col rounded-lg p-3 bg-neutral-100 select-none"
     >
       {items.map((item: { icon: JSX.Element, label: string }, index: number) => (
-        <div
+        <Attachment
           key={ index }
-          className="flex items-center justify-start p-2 rounded-md text-[.9rem] hover:bg-neutral-200/60 cursor-default"
-        >
-          <div
-            className="mr-2"
-          >
-            { item.icon }
-          </div>
-          <div>
-            { item.label }
-          </div>
-        </div>
+          icon={ item.icon }
+          label={ item.label }
+        />
       ))}
     </div>
   )
@@ -117,10 +153,16 @@ export const MainChatareaForm = () => {
 
   const toggleEmojiMenu = () => {
     setEmojiMenuOpen(!emojiMenuOpen);
+    if (attachmentMenuOpen) {
+      setAttachmentMenuOpen(false);
+    }
   }
 
   const toggleAttachmentMenu = () => {
     setAttachmentMenuOpen(!attachmentMenuOpen);
+    if (emojiMenuOpen) {
+      setEmojiMenuOpen(false);
+    }
   }
 
   const recordVoice = () => {
@@ -136,32 +178,34 @@ export const MainChatareaForm = () => {
       >
         <div>
           <div
+            onClick={ toggleEmojiMenu }
             className="ml-2.5 my-2 p-1.5 rounded-md hover:bg-neutral-200/60"
           >
             <FiSmile
               size={ 18 }
-              onClick={ toggleEmojiMenu }
-              className=""
             />
           </div>
           {emojiMenuOpen && (
             <EmojiMenu
               items={ emojis }
               countPerRow={ 10 }
+              setOpen={ setEmojiMenuOpen }
             />
           )}
         </div>
-        <div
-          className="my-2 p-1.5 rounded-md hover:bg-neutral-200/60"
-        >
-          <FiPaperclip
-            size={ 18 }
+        <div>
+          <div
             onClick={ toggleAttachmentMenu }
-            className=""
-          />
+            className="my-2 p-1.5 rounded-md hover:bg-neutral-200/60"
+          >
+            <FiPaperclip
+              size={ 18 }
+            />
+          </div>
           {attachmentMenuOpen && (
-            <Attachment
+            <AttachmentMenu
               items={ attachmentItems }
+              setOpen={ setAttachmentMenuOpen }
             />
           )}
         </div>

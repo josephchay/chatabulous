@@ -23,8 +23,7 @@ export const MainChatareaSelectedContact = ({
       <div>
         <ul className="list-none">
           <li>
-            <Link
-              href="#"
+            <div
               className={cn(
                 "flex items-center no-underline rounded-lg mr-6 py-2 px-2",
               )}
@@ -41,7 +40,7 @@ export const MainChatareaSelectedContact = ({
                   { name }
                 </span>
               </span>
-            </Link>
+            </div>
           </li>
         </ul>
       </div>
