@@ -1,9 +1,10 @@
-import {currentlyEngaged, recent} from "@/app/(main)/(chatarea)/(selection)/data";
+import { recent } from "@/app/(main)/(chatarea)/(selection)/data";
 import { MainChatareaRecent } from "@/app/(main)/(chatarea)/(selection)/chatarea-recent";
 import { MainChatareaNewButton } from "@/app/(main)/(chatarea)/(selection)/chatarea-new-button";
 import { MainChatareaSections } from "@/app/(main)/(chatarea)/(selection)/chatarea-sections";
 import { MainChatareaBreadcrumb } from "@/app/(main)/(chatarea)/(selection)/main-chatarea-breadcrumb";
 import { MainChatareaSelectedContact } from "@/app/(main)/(chatarea)/(selection)/chatarea-selected-contact";
+import { current } from "@/app/(main)/(chatarea)/(engagement)/data";
 
 export const MainChatareaActionArea = () => {
   return (
@@ -14,8 +15,8 @@ export const MainChatareaActionArea = () => {
         className="mt-6 mb-12"
       >
         <MainChatareaBreadcrumb
-          section={ currentlyEngaged.section }
-          engagement={ currentlyEngaged.name }
+          section={ current.section }
+          engagement={ current.other.name }
         />
       </div>
       <MainChatareaNewButton />
@@ -25,8 +26,8 @@ export const MainChatareaActionArea = () => {
         <MainChatareaSections />
       </div>
       <MainChatareaSelectedContact
-        name={ currentlyEngaged.name }
-        img={ currentlyEngaged.img }
+        name={ current.other.name }
+        img={ current.other.img }
       />
       <MainChatareaRecent
         data={ recent }

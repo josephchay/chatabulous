@@ -1,4 +1,4 @@
-import {FiCheckCircle, FiFileText, FiHash, FiSend} from "react-icons/fi";
+import { FiCheckCircle, FiFileText, FiHash, FiSend } from "react-icons/fi";
 
 import profileImg1 from '../../../../public/assets/imgs/profiles/0.jpg';
 import profileImg2 from '../../../../public/assets/imgs/profiles/1.jpg';
@@ -57,13 +57,6 @@ export const sections = [
     active: false,
   }
 ];
-
-export const currentlyEngaged = {
-  section: 'Directs',
-  name: 'Olivia Bennet',
-  img: profileImg1,
-  lastSeen: 'Online',
-};
 
 export const recent = [
   {

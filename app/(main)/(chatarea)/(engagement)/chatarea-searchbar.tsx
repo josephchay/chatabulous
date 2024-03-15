@@ -1,4 +1,6 @@
 import {FiBell, FiCommand, FiSearch} from "react-icons/fi";
+import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
+import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
 
 export const MainChatareaSearchbar = () => {
   return (
@@ -6,7 +8,7 @@ export const MainChatareaSearchbar = () => {
       className="flex items-center"
     >
       <div
-        className="relative flex items-center bg-neutral-200/60 rounded-lg px-4 py-2.5"
+        className="relative flex items-center bg-neutral-200/40 rounded-lg px-4 py-2.5"
       >
         <FiSearch
           size={ 20 }
@@ -29,9 +31,14 @@ export const MainChatareaSearchbar = () => {
         <FiBell
           size={ 18 }
         />
-        <span
-          className="inline-block absolute -top-1.5 -right-1.5 bg-red-500 rounded-full w-2 h-2"
-        >{ /* Notification Red Ball */ }</span>
+        <div
+          className="absolute -top-1.5 -right-1.5"
+        >
+          <CircleIndicator
+            switchedOn={ true }
+            status={ CircleIndicatorStatus.ALERT }
+          />
+        </div>
       </div>
     </div>
   )

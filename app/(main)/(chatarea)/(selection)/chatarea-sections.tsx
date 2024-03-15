@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { sections } from "@/app/(main)/(chatarea)/(selection)/data";
+import { CircleIndicator } from "@/app/_components/indicators/circle-indicator";
 
 interface ChatareaSectionsProps {
   text: string;
@@ -30,9 +31,13 @@ const ChatareaSections = ({
       </div>
       {
         active && (
-          <span
-            className="inline-block ml-4 bg-neutral-800 rounded-full w-2 h-2"
-          >{ /* Active Circle Indicator */ }</span>
+          <div
+            className="mx-6"
+          >
+            <CircleIndicator
+              switchedOn={ true }
+            />
+          </div>
         )
       }
     </div>

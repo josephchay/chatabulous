@@ -1,5 +1,6 @@
 import {FiFilter, FiInfo, FiPhone, FiVideo} from "react-icons/fi";
-import {cn} from "@/lib/utils";
+import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
+import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
 
 interface MainChatareaHeaderProps {
   contactName: string;
@@ -20,7 +21,7 @@ export const MainChatareaHeader = ({
 }: MainChatareaHeaderProps) => {
   return (
     <div
-      className="flex flex-col mt-7 px-6"
+      className="flex flex-col mt-4 px-6"
     >
       <div
         className="flex items-center justify-between"
@@ -42,19 +43,17 @@ export const MainChatareaHeader = ({
         </div>
       </div>
       <div
-        className="flex items-center mt-2"
+        className="flex items-center justify-between mt-3"
       >
         <div
           className="flex items-center"
         >
-          <span
-            className={cn(
-              "inline-block mr-2 rounded-full w-2 h-2",
-              lastSeen === "Online" ? "bg-green-500" : "bg-neutral-400"
-            )}
-          >{ /* Active Circle Indicator */ }</span>
+          <CircleIndicator
+            switchedOn={ lastSeen === 'Online' }
+            status={ CircleIndicatorStatus.SUCCESS }
+          />
           <h2
-            className="text-sm font-medium text-neutral-400"
+            className="ml-2 text-sm font-medium text-neutral-400"
           >
             { lastSeen === "Online" ? 'Online' : `Last seen ${ lastSeen }` }
           </h2>
@@ -69,7 +68,7 @@ export const MainChatareaHeader = ({
               return (
                 <div
                   key={ name }
-                  className="flex items-center justify-center bg-neutral-200/60 text-neutral-800 rounded-lg w-8 h-8 mx-1 cursor-pointer"
+                  className="flex items-center justify-center bg-neutral-200/40 text-neutral-800 rounded-lg w-8 h-8 mx-1 cursor-pointer"
                 >
                   { icon }
                 </div>

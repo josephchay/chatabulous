@@ -1,9 +1,10 @@
 "use client";
 
+import {current} from "@/app/(main)/(chatarea)/(engagement)/data";
 import {MainChatareaSearchbar} from "@/app/(main)/(chatarea)/(engagement)/chatarea-searchbar";
 import {MainChatareaHeader} from "@/app/(main)/(chatarea)/(engagement)/chatarea-header";
-import {currentlyEngaged} from "@/app/(main)/(chatarea)/(selection)/data";
 import {MainChatareaConversation} from "@/app/(main)/(chatarea)/(engagement)/chatarea-conversation";
+import {MainChatareaForm} from "@/app/(main)/(chatarea)/(engagement)/chatarea-form";
 
 export const MainChatareaEngagement = () => {
   return (
@@ -16,10 +17,15 @@ export const MainChatareaEngagement = () => {
         <MainChatareaSearchbar />
       </div>
       <MainChatareaHeader
-        contactName={ currentlyEngaged.name }
-        lastSeen={ currentlyEngaged.lastSeen }
+        contactName={ current.other.name }
+        lastSeen={ current.other.lastSeen }
       />
-      <MainChatareaConversation />
+      <div
+        className="flex flex-col overflow-hidden h-full mt-4 mb-6 mx-6 rounded-xl border border-neutral-400/60"
+      >
+        <MainChatareaConversation />
+        <MainChatareaForm />
+      </div>
     </div>
   )
 }
