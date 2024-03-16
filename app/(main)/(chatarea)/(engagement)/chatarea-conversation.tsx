@@ -2,7 +2,7 @@ import { useEffect, useRef, useState} from "react";
 import {FiCopy, FiCornerUpLeft, FiLock, FiPlus, FiTrash2} from "react-icons/fi";
 import Image, {StaticImageData} from "next/image";
 import {cn} from "@/lib/utils";
-import {current, currentConversation} from "@/app/(main)/(chatarea)/(engagement)/data";
+import {current, currentConversation, messageActionMenuActions} from "@/app/(main)/(chatarea)/(engagement)/data";
 import {MessageStatus} from "@/app/(main)/(chatarea)/(engagement)/enums/message-status";
 import {BorderedCircleIndicator} from "@/app/_components/indicators/bordered-circle-indicator";
 import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
@@ -19,6 +19,7 @@ interface MessageOtherProps {
   img: StaticImageData;
   msg: string;
   time: string;
+  reactions: {emoji: string, count: number}[] | [];
   isLastOfGroup: boolean;
   disableScroll: (active: boolean) => void;
 }
@@ -27,6 +28,7 @@ interface MessageMeProps {
   msg: string;
   msgStatus: MessageStatus;
   time: string;
+  reactions: {emoji: string, count: number}[] | [];
   isLastOfGroup: boolean;
   isLastMessage: boolean;
   disableScroll: (active: boolean) => void;
@@ -96,6 +98,7 @@ const MessageOther = ({
   img,
   msg,
   time,
+  reactions,
   isLastOfGroup,
   disableScroll,
 }: MessageOtherProps) => {
@@ -127,17 +130,51 @@ const MessageOther = ({
           <div
             className="relative"
           >
-            <p
+            <div
               onContextMenu={ handleMsgAction }
               className={cn(
                 "max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold " +
                 "bg-purple-200/60 text-neutral-800 selection:bg-neutral-800 selection:text-purple-200",
-                isLastOfGroup ? "rounded-bl-sm" : ""
+                isLastOfGroup ? "rounded-bl-sm" : "",
+                msg === '' ? "w-14" : ""
               )}
             >
-              { msg }
-            </p>
-            {showMenu && (
+              <p>
+                { msg === '' ? (
+                  <div
+                    className="h-[1.2rem] flex items-center justify-between"
+                  >
+                    {Array.from({ length: 3 }).map((_, index) => (
+                      <div
+                        key={ index }
+                        className={cn(
+                          "w-2 h-2 bg-purple-300 rounded-full animate-bubble-typing transition-colors",
+                          index === 1 ? "delay-150" : "",
+                          index === 2 ? "delay-300" : "",
+                        )}
+                      />
+                    ))}
+                  </div>
+                ): (
+                  msg
+                )}
+              </p>
+              {reactions.length > 0 && (
+                <div
+                  className="text-right mt-2"
+                >
+                  {reactions.map((reaction, index) => (
+                    <span
+                      key={ index }
+                      className="inline-block mx-[.1rem] p-1 rounded-lg bg-purple-300/60 cursor-pointer"
+                    >
+                  { reaction.emoji }
+                </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            {msg !== '' && showMenu && (
               <MessageActionMenu
                 senderType="other"
                 setShow={ setShowMenu }
@@ -145,7 +182,7 @@ const MessageOther = ({
               />
             )}
           </div>
-          {isLastOfGroup && (
+          {time !== '' && (
             <div
               className="flex items-center mt-1 ml-2"
             >
@@ -171,6 +208,7 @@ const MessageMe = ({
   msg,
   msgStatus,
   time,
+  reactions,
   isLastOfGroup,
   isLastMessage,
   disableScroll,
@@ -193,7 +231,7 @@ const MessageMe = ({
         <div
           className="relative"
         >
-          <p
+          <div
             onContextMenu={ handleMsgAction }
             className={cn(
               "max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold " +
@@ -201,8 +239,24 @@ const MessageMe = ({
               isLastOfGroup ? "rounded-br-sm" : ""
             )}
           >
-            { msg }
-          </p>
+            <p>
+              { msg }
+            </p>
+            {reactions.length > 0 && (
+              <div
+                className="text-right mt-2"
+              >
+                {reactions.map((reaction, index) => (
+                  <span
+                    key={ index }
+                    className="inline-block mx-1 p-1 rounded-lg bg-yellow-300/60 cursor-pointer"
+                  >
+                      { reaction.emoji }
+                    </span>
+                ))}
+              </div>
+            )}
+          </div>
           {showMenu && (
             <MessageActionMenu
               senderType="me"
@@ -212,7 +266,7 @@ const MessageMe = ({
             />
           )}
         </div>
-        {isLastOfGroup && (
+        {time !== '' && (
           <div
             className="flex items-center justify-between mt-1 mx-2"
           >
@@ -248,33 +302,6 @@ const MessageMe = ({
   )
 }
 
-const messageActionMenuActions = {
-  other: [
-    {
-      icon: <FiCornerUpLeft />,
-      label: "Reply",
-    },
-    {
-      icon: <FiCopy />,
-      label: "Copy",
-    },
-  ],
-  me: [
-    {
-      icon: <FiCornerUpLeft />,
-      label: "Reply",
-    },
-    {
-      icon: <FiCopy />,
-      label: "Copy",
-    },
-    {
-      icon: <FiTrash2 />,
-      label: "Delete",
-    },
-  ],
-};
-
 const MessageActionMenu = ({
   senderType,
   setShow,
@@ -282,11 +309,6 @@ const MessageActionMenu = ({
   meSentStatus,
 }: MessageActionMenuProps) => {
   const ref = useRef<HTMLDivElement>(null);
-
-  const [maxValues, setMaxValues] = useState({
-    left: 0,
-    top: 0,
-  });
 
   useClickOutside(ref, () => {
     setShow(false);
@@ -313,8 +335,8 @@ const MessageActionMenu = ({
           )}
         )}
         <div
-          className="w-8 h-8 flex items-center justify-center rounded-full text-lg
-          bg-neutral-200/60 cursor-default"
+          className="w-8 h-8 ml-1 flex items-center justify-center rounded-full text-lg
+          bg-neutral-200/60 cursor-pointer"
         >
           <FiPlus
             size={ 18 }
@@ -352,7 +374,8 @@ const MessageActionMenu = ({
                       )}
                     </div>
                   </div>
-            )})}
+                )}
+              )}
             </div>
           )}
         )}
@@ -412,18 +435,23 @@ export const MainChatareaConversation = () => {
                             className="my-4"
                           >
                             { group && (
-                              group.map((msg, msgIndex) => {
+                              group.map((msg, groupMsgIndex) => {
+                                const prevMsg = group[groupMsgIndex - 1];
+                                const nextMsg = group[groupMsgIndex + 1];
+
                                 return (
                                   <div
-                                    key={ msgIndex }
+                                    key={ groupMsgIndex }
                                   >
                                     {userType === 'me' ? (
                                       <MessageMe
                                         msg={ msg.text }
                                         msgStatus={ msg.status }
-                                        time={ msg.time }
-                                        isLastOfGroup={ msgIndex === group.length - 1 }
-                                        isLastMessage={ date === Object.keys(currentConversation)[Object.keys(currentConversation).length - 1] && subIndex === thread.length - 1 && msgIndex === group.length - 1 }
+                                        // check if time is the same as the next time
+                                        time={ msg.time === nextMsg?.time ? '' : msg.time }
+                                        reactions={ msg.reactions }
+                                        isLastOfGroup={ groupMsgIndex === group.length - 1 }
+                                        isLastMessage={ date === Object.keys(currentConversation)[Object.keys(currentConversation).length - 1] && subIndex === thread.length - 1 && groupMsgIndex === group.length - 1 }
                                         disableScroll={ setActionMenuActive }
                                       />
                                     ) : (
@@ -431,8 +459,10 @@ export const MainChatareaConversation = () => {
                                         name={ current.other.name }
                                         img={ current.other.img }
                                         msg={ msg.text }
-                                        time={ msg.time }
-                                        isLastOfGroup={ msgIndex === group.length - 1 }
+                                        // check if time is the same as the next time
+                                        time={ msg.time === nextMsg?.time ? '' : msg.time }
+                                        reactions={ msg.reactions }
+                                        isLastOfGroup={ groupMsgIndex === group.length - 1 }
                                         disableScroll={ setActionMenuActive }
                                       />
                                     )}

@@ -60,7 +60,7 @@ export const sections = [
 
 export const recent = [
   {
-    name: 'Olivia Bennet',
+    name: 'Grenner Bennet',
     img: profileImg1,
     lastTalked: true,
   },
