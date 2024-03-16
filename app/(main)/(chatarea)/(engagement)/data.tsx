@@ -82,12 +82,21 @@ export const currentConversation = {
     {
       me: [
         {
-          status: MessageStatus.SENT,
+          status: MessageStatus.READ,
           text: 'Chatabulous has definitely made my communication smoother and more enjoyable. I can\'t imagine going back to my old chat apps now.',
           time: '10:36 AM',
         },
       ],
     },
+    {
+      other: [
+        {
+          status: MessageStatus.READ,
+          text: 'Same here. It\'s a game-changer for sure. I\'m glad we both made the switch!',
+          time: '10:38 AM',
+        },
+      ],
+    }
   ],
   'Wednesday, February 20th': [
     {
@@ -109,27 +118,39 @@ export const currentConversation = {
 
 export const attachmentItems = [
   {
-    icon: <FiImage />,
+    icon: <FiImage
+      size={ 16 }
+    />,
     label: 'Photos & Videos',
   },
   {
-    icon: <FiCamera />,
+    icon: <FiCamera
+      size={ 16 }
+    />,
     label: 'Camera',
   },
   {
-    icon: <FiFile />,
+    icon: <FiFile
+      size={ 16 }
+    />,
     label: 'Documents',
   },
   {
-    icon: <FiUsers />,
+    icon: <FiUsers
+      size={ 16 }
+    />,
     label: 'Contacts',
   },
   {
-    icon: <FiBarChart2 />,
+    icon: <FiBarChart2
+      size={ 16 }
+    />,
     label: 'Poll',
   },
   {
-    icon: <FiPenTool />,
+    icon: <FiPenTool
+      size={ 16 }
+    />,
     label: 'Drawing',
   }
 ];

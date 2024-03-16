@@ -2,17 +2,9 @@ import {FiMic, FiPaperclip, FiSmile} from "react-icons/fi";
 import TextareaAutosize from "react-textarea-autosize";
 
 import {attachmentItems, current} from "@/app/(main)/(chatarea)/(engagement)/data";
-import { emojis } from "@/app/_components/icons/emojis";
+import {Emoji, EmojiRow, standard} from "@/app/_components/icons/emojis";
 import {useEffect, useRef, useState} from "react";
 import {useClickOutside} from "@/app/_hooks/useClickOutside";
-
-interface EmojiProps {
-  item: string;
-}
-
-interface EmojiRowProps {
-  items: JSX.Element[];
-}
 
 interface EmojiMenuProps {
   items: string[];
@@ -28,33 +20,6 @@ interface AttachmentMenuProps {
 interface AttachmentProps {
   icon: JSX.Element;
   label: string;
-}
-
-const Emoji = ({
-  item,
-}: EmojiProps) => {
-  return (
-    <div
-      className="w-9 h-9 text-center leading-8 rounded-md text-lg
-      hover:bg-neutral-200/60 cursor-default"
-    >
-      <p>
-        { item }
-      </p>
-    </div>
-  );
-}
-
-const EmojiRow = ({
-  items,
-}: EmojiRowProps) => {
-  return(
-    <div
-      className="flex"
-    >
-      { items }
-    </div>
-  )
 }
 
 const EmojiMenu = ({
@@ -101,10 +66,10 @@ const Attachment = ({
 }: AttachmentProps) => {
   return (
     <div
-      className="flex items-center justify-start p-2 rounded-md text-[.9rem] hover:bg-neutral-200/60 cursor-default"
+      className="flex items-center justify-start p-2 rounded-md text-[.8rem] font-medium hover:bg-neutral-200/60 cursor-default"
     >
       <div
-        className="mr-2"
+        className="mr-4"
       >
         { icon }
       </div>
@@ -171,7 +136,7 @@ export const MainChatareaForm = () => {
 
   return (
     <div
-      className="flex items-center justify-center text-neutral-400 text-xs"
+      className="flex items-center justify-center text-xs"
     >
       <div
         className="relative flex items-end justify-center w-full mb-3 mx-3 rounded-xl bg-neutral-100"
@@ -183,11 +148,12 @@ export const MainChatareaForm = () => {
           >
             <FiSmile
               size={ 18 }
+              className="text-neutral-800"
             />
           </div>
           {emojiMenuOpen && (
             <EmojiMenu
-              items={ emojis }
+              items={ standard }
               countPerRow={ 10 }
               setOpen={ setEmojiMenuOpen }
             />
@@ -200,6 +166,7 @@ export const MainChatareaForm = () => {
           >
             <FiPaperclip
               size={ 18 }
+              className="text-neutral-800"
             />
           </div>
           {attachmentMenuOpen && (
@@ -215,7 +182,7 @@ export const MainChatareaForm = () => {
           autoFocus={ true }
           maxRows={ 4 }
           onChange={ handleTextareaChange }
-          className="w-full scrollbar-invisible text-[.8rem] resize-none outline-none font-semibold bg-neutral-100 rounded-xl text-neutral-800 py-4 pl-2 pr-3"
+          className="w-full scrollbar-invisible text-[.8rem] resize-none outline-none font-semibold bg-neutral-100 text-neutral-800 py-4 pl-2 pr-3"
         />
         {textareaEmpty ? (
           <div
@@ -224,7 +191,7 @@ export const MainChatareaForm = () => {
             <FiMic
               size={ 18 }
               onClick={ recordVoice }
-              className=""
+              className="text-neutral-800"
             />
           </div>
           ) : (

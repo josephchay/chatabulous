@@ -1,5 +1,5 @@
-import {forwardRef, useEffect, useRef, useState} from "react";
-import {FiLock} from "react-icons/fi";
+import { useEffect, useRef, useState} from "react";
+import {FiCopy, FiCornerUpLeft, FiLock, FiPlus, FiTrash2} from "react-icons/fi";
 import Image, {StaticImageData} from "next/image";
 import {cn} from "@/lib/utils";
 import {current, currentConversation} from "@/app/(main)/(chatarea)/(engagement)/data";
@@ -8,7 +8,7 @@ import {BorderedCircleIndicator} from "@/app/_components/indicators/bordered-cir
 import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
 import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
 import {useClickOutside} from "@/app/_hooks/useClickOutside";
-import {kMaxLength} from "buffer";
+import {Emoji, recommended} from "@/app/_components/icons/emojis";
 
 interface DateProps {
   date: string;
@@ -20,12 +20,6 @@ interface MessageOtherProps {
   msg: string;
   time: string;
   isLastOfGroup: boolean;
-  actionMenuBounds: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
   disableScroll: (active: boolean) => void;
 }
 
@@ -35,12 +29,6 @@ interface MessageMeProps {
   time: string;
   isLastOfGroup: boolean;
   isLastMessage: boolean;
-  actionMenuBounds: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
   disableScroll: (active: boolean) => void;
 }
 
@@ -49,23 +37,10 @@ interface MessageStatusFeedbackProps {
 }
 
 interface MessageActionMenuProps {
-  x: number;
-  y: number;
-  bounds: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
+  senderType: 'other' | 'me';
   setShow: (show: Boolean) => void;
   disableScroll: (active: boolean) => void;
-}
-
-interface MainChatareaConversationProps {
-  parentX: number;
-  parentY: number;
-  parentWidth: number;
-  parentHeight: number;
+  meSentStatus?: MessageStatus;
 }
 
 const ConversationDate = ({
@@ -122,24 +97,14 @@ const MessageOther = ({
   msg,
   time,
   isLastOfGroup,
-  actionMenuBounds,
   disableScroll,
 }: MessageOtherProps) => {
   const [showMenu, setShowMenu] = useState<Boolean>(false);
-  const [actionMenuPosition, setActionMenuPosition] = useState({
-    x: 0,
-    y: 0,
-  });
 
   const handleMsgAction = (e: React.MouseEvent<HTMLParagraphElement>) => {
     e.preventDefault();
     setShowMenu(true);
     disableScroll(true);
-
-    setActionMenuPosition({
-      x: e.clientX,
-      y: e.clientY,
-    });
   }
 
   return (
@@ -159,15 +124,27 @@ const MessageOther = ({
         <div
           className="flex flex-col"
         >
-          <p
-            onContextMenu={ handleMsgAction }
-            className={cn(
-              "max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold bg-purple-200/60 text-neutral-800 selection:bg-neutral-800 selection:text-purple-200",
-              isLastOfGroup ? "rounded-bl-sm" : ""
-            )}
+          <div
+            className="relative"
           >
-            { msg }
-          </p>
+            <p
+              onContextMenu={ handleMsgAction }
+              className={cn(
+                "max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold " +
+                "bg-purple-200/60 text-neutral-800 selection:bg-neutral-800 selection:text-purple-200",
+                isLastOfGroup ? "rounded-bl-sm" : ""
+              )}
+            >
+              { msg }
+            </p>
+            {showMenu && (
+              <MessageActionMenu
+                senderType="other"
+                setShow={ setShowMenu }
+                disableScroll={ disableScroll }
+              />
+            )}
+          </div>
           {isLastOfGroup && (
             <div
               className="flex items-center mt-1 ml-2"
@@ -184,19 +161,6 @@ const MessageOther = ({
               </p>
             </div>
           )}
-          {showMenu && (
-            <MessageActionMenu
-              x={ actionMenuPosition.x }
-              y={ actionMenuPosition.y }
-              bounds={{
-                ...actionMenuBounds,
-                width: actionMenuBounds.width - 33,
-                height: actionMenuBounds.height - 80,
-              }}
-              setShow={ setShowMenu }
-              disableScroll={ disableScroll }
-            />
-          )}
         </div>
       </div>
     </div>
@@ -209,24 +173,14 @@ const MessageMe = ({
   time,
   isLastOfGroup,
   isLastMessage,
-  actionMenuBounds,
   disableScroll,
 }: MessageMeProps) => {
   const [showMenu, setShowMenu] = useState<Boolean>(false);
-  const [actionMenuPosition, setActionMenuPosition] = useState({
-    x: 0,
-    y: 0,
-  });
 
   const handleMsgAction = (e: React.MouseEvent<HTMLParagraphElement>) => {
     e.preventDefault();
     setShowMenu(true);
     disableScroll(true);
-
-    setActionMenuPosition({
-      x: e.clientX,
-      y: e.clientY,
-    });
   }
 
   return (
@@ -236,16 +190,28 @@ const MessageMe = ({
       <div
         className="flex flex-col"
       >
-        <p
-          onContextMenu={ handleMsgAction }
-          className={cn(
-            "w-full max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold " +
-            "bg-yellow-200/60 text-neutral-800 selection:bg-neutral-800 selection:text-yellow-200",
-            isLastOfGroup ? "rounded-br-sm" : ""
-          )}
+        <div
+          className="relative"
         >
-          { msg }
-        </p>
+          <p
+            onContextMenu={ handleMsgAction }
+            className={cn(
+              "max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold " +
+              "bg-yellow-200/60 text-neutral-800 selection:bg-neutral-800 selection:text-yellow-200",
+              isLastOfGroup ? "rounded-br-sm" : ""
+            )}
+          >
+            { msg }
+          </p>
+          {showMenu && (
+            <MessageActionMenu
+              senderType="me"
+              setShow={ setShowMenu }
+              disableScroll={ disableScroll }
+              meSentStatus={ msgStatus }
+            />
+          )}
+        </div>
         {isLastOfGroup && (
           <div
             className="flex items-center justify-between mt-1 mx-2"
@@ -277,30 +243,43 @@ const MessageMe = ({
             )}
           </div>
         )}
-        {showMenu && (
-          <MessageActionMenu
-            x={ actionMenuPosition.x }
-            y={ actionMenuPosition.y }
-            bounds={{
-              ...actionMenuBounds,
-              width: actionMenuBounds.width - 33,
-              height: actionMenuBounds.height - 80,
-            }}
-            setShow={ setShowMenu }
-            disableScroll={ disableScroll }
-          />
-        )}
       </div>
     </div>
   )
 }
 
+const messageActionMenuActions = {
+  other: [
+    {
+      icon: <FiCornerUpLeft />,
+      label: "Reply",
+    },
+    {
+      icon: <FiCopy />,
+      label: "Copy",
+    },
+  ],
+  me: [
+    {
+      icon: <FiCornerUpLeft />,
+      label: "Reply",
+    },
+    {
+      icon: <FiCopy />,
+      label: "Copy",
+    },
+    {
+      icon: <FiTrash2 />,
+      label: "Delete",
+    },
+  ],
+};
+
 const MessageActionMenu = ({
-  x,
-  y,
-  bounds,
+  senderType,
   setShow,
   disableScroll,
+  meSentStatus,
 }: MessageActionMenuProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -314,36 +293,75 @@ const MessageActionMenu = ({
     disableScroll(false);
   });
 
-  useEffect(() => {
-    if (ref.current) {
-      setMaxValues({
-        left: (bounds.x + bounds.width) - ref.current.offsetWidth,
-        top: (bounds.y + bounds.height) - ref.current.offsetHeight,
-      });
-    }
-  }, [bounds, bounds.height, bounds.width, bounds.x, bounds.y]);
-
   return (
     <div
       ref={ ref }
-      style={{
-        position: 'fixed',
-        left: Math.min(maxValues.left, x),
-        top: Math.min(maxValues.top, y),
-      }}
-      className="w-60 h-80 z-50 rounded-lg bg-neutral-100"
+      className={cn(
+        "absolute w-64 z-50 rounded-lg bg-neutral-100",
+        senderType === 'other' ? "-top-36 left-0" : "-top-44 right-0",
+      )}
     >
+      <div
+        className="flex items-center p-2 border-b border-neutral-200"
+      >
+        {recommended.map((emoji, index) => {
+          return (
+            <Emoji
+              key={ index }
+              item={ emoji }
+            />
+          )}
+        )}
+        <div
+          className="w-8 h-8 flex items-center justify-center rounded-full text-lg
+          bg-neutral-200/60 cursor-default"
+        >
+          <FiPlus
+            size={ 18 }
+          />
+        </div>
+      </div>
+      <div>
+        {Object.keys(messageActionMenuActions).map((senderTypeKey) => {
+          const actions = messageActionMenuActions[senderTypeKey as keyof typeof messageActionMenuActions];
 
+          return (
+            <div
+              key={ senderTypeKey }
+            >
+              {actions.map((action, index) => {
+                return senderType === senderTypeKey && (
+                  <div
+                    key={ index }
+                    className="flex items-center m-2 p-1 rounded-md text-[.8rem] font-medium hover:bg-neutral-200/60 cursor-default"
+                  >
+                    <div
+                      className="ml-1 mr-2"
+                    >
+                      { action.icon }
+                    </div>
+                    <div>
+                      {index === 2 ? (
+                        meSentStatus === MessageStatus.READ ? (
+                          `${action.label} for me`
+                        ) : (
+                          `${action.label} for everyone`
+                        )
+                      ) : (
+                        action.label
+                      )}
+                    </div>
+                  </div>
+            )})}
+            </div>
+          )}
+        )}
+      </div>
     </div>
   )
 };
 
-export const MainChatareaConversation = ({
-  parentX,
-  parentY,
-  parentWidth,
-  parentHeight,
-}: MainChatareaConversationProps) => {
+export const MainChatareaConversation = () => {
   const ref = useRef<HTMLDivElement>(null);
 
   const [chatSelected, setChatSelected] = useState<Boolean>(true);
@@ -406,12 +424,6 @@ export const MainChatareaConversation = ({
                                         time={ msg.time }
                                         isLastOfGroup={ msgIndex === group.length - 1 }
                                         isLastMessage={ date === Object.keys(currentConversation)[Object.keys(currentConversation).length - 1] && subIndex === thread.length - 1 && msgIndex === group.length - 1 }
-                                        actionMenuBounds={{
-                                          x: parentX,
-                                          y: parentY,
-                                          width: parentWidth,
-                                          height: parentHeight,
-                                        }}
                                         disableScroll={ setActionMenuActive }
                                       />
                                     ) : (
@@ -421,12 +433,6 @@ export const MainChatareaConversation = ({
                                         msg={ msg.text }
                                         time={ msg.time }
                                         isLastOfGroup={ msgIndex === group.length - 1 }
-                                        actionMenuBounds={{
-                                          x: parentX,
-                                          y: parentY,
-                                          width: parentWidth,
-                                          height: parentHeight,
-                                        }}
                                         disableScroll={ setActionMenuActive }
                                       />
                                     )}

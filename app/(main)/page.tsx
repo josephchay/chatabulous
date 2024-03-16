@@ -1,9 +1,12 @@
+"use client";
+
 import { MainNavbar } from "@/app/(main)/(navbar)/navbar";
 import { MainChatarea } from "@/app/(main)/(chatarea)/chatarea";
 
 function MainPage() {
   return (
     <div
+      onContextMenu={ (e) => e.preventDefault() }
       className="min-h-screen flex items-center justify-center bg-neutral-50
       bg-[url('/assets/imgs/bg-mockup-5.png')] bg-center bg-no-repeat bg-cover"
     >

@@ -1,4 +1,4 @@
-export const emojis = [
+export const standard = [
   "🀄️",
   "🃏",
   "🅰️",
@@ -3075,3 +3075,47 @@ export const emojis = [
   "®️",
   ""
 ];
+
+export const recommended = [
+  "👍",
+  "❤️",
+  "😀",
+  "😂",
+  "🔥",
+  "💯",
+];
+
+interface EmojiProps {
+  item: string;
+}
+
+interface EmojiRowProps {
+  items: JSX.Element[];
+}
+
+export const Emoji = ({
+ item,
+}: EmojiProps) => {
+  return (
+    <div
+      className="w-9 h-9 text-center leading-9 rounded-md text-lg
+      hover:bg-neutral-200/60 cursor-default"
+    >
+      <p>
+        { item }
+      </p>
+    </div>
+  );
+}
+
+export const EmojiRow = ({
+  items,
+}: EmojiRowProps) => {
+  return(
+    <div
+      className="flex"
+    >
+      { items }
+    </div>
+  )
+}
