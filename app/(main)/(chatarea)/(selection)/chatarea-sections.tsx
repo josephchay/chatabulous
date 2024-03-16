@@ -15,31 +15,35 @@ const ChatareaSections = ({
 }: ChatareaSectionsProps) => {
   return (
     <div
-      className="flex items-center my-2 cursor-pointer"
+      className="flex items-center m-1"
     >
       <div
-        className="flex items-center"
+        className="flex items-center p-1 cursor-pointer"
       >
-        <div>
-          { icon }
-        </div>
-        <span
-          className="ml-3 text-sm"
+        <div
+          className="flex items-center"
         >
+          <div>
+            { icon }
+          </div>
+          <span
+            className="ml-3 text-sm"
+          >
           { text }
         </span>
+        </div>
+        {
+          active && (
+            <div
+              className="ml-6 mr-1"
+            >
+              <CircleIndicator
+                switchedOn={ true }
+              />
+            </div>
+          )
+        }
       </div>
-      {
-        active && (
-          <div
-            className="mx-6"
-          >
-            <CircleIndicator
-              switchedOn={ true }
-            />
-          </div>
-        )
-      }
     </div>
   )
 }
