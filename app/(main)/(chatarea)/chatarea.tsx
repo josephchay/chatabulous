@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 
-import {UserDraftInterface, UserInterface, users} from "@/app/data/users";
+import { UserDraftInterface, UserInterface, users } from "@/app/data/users";
 import { MainChatareaActionArea } from "@/app/(main)/(chatarea)/(selection)/chatarea-action-area";
 import { MainChatareaEngagement } from "@/app/(main)/(chatarea)/(engagement)/chatarea-engagement";
-import {ConversationInfoInterface} from "@/app/interfaces/conversation-info";
-import {RecentContactInterface} from "@/app/interfaces/recent-contact";
-import {conversations} from "@/app/data/conversations";
-import {ConversationType} from "@/app/enums/conversation-type";
-import {ConversationInterface} from "@/app/interfaces/conversation";
-import {SectionType} from "@/app/enums/section-type";
+import { ConversationInfoInterface } from "@/app/interfaces/conversation-info";
+import { RecentContactInterface } from "@/app/interfaces/recent-contact";
+import { conversations } from "@/app/data/conversations";
+import { ConversationInterface } from "@/app/interfaces/conversation";
+import { SectionType } from "@/app/enums/section-type";
 
 type LastChats = {
   [date: string]: number;
@@ -16,14 +15,12 @@ type LastChats = {
 
 type Props = {
   user: UserInterface;
-  section: SectionType;
-  setSection: (section: SectionType) => void;
   setUserDraft: (contact: UserInterface | undefined, draft: any) => void;
 }
 
-const getEngagedContact = (current: UserInterface, contact: RecentContactInterface) => {
+const getEngagedContact = (section: SectionType, current: UserInterface, contact: RecentContactInterface) => {
   return {
-    section: ConversationType.DIRECTS,
+    section: section,
     other: {
       id: contact.id,
       name: contact.name,
@@ -37,12 +34,10 @@ const getEngagedContact = (current: UserInterface, contact: RecentContactInterfa
       draftContent: current.drafts.find(d => d.id === contact.id)?.content || '',
     }
   };
-}
+};
 
 export const MainChatarea = ({
   user,
-  section,
-  setSection,
   setUserDraft,
 }: Props) => {
   const [currentData, setCurrentData] = useState<ConversationInfoInterface>();
@@ -131,10 +126,14 @@ export const MainChatarea = ({
     setConversationData(conversation);
   }, [currentData?.other, user.id]);
 
-  const updateCurrentlyEngaged = (recentIndex: number) => {
+  useEffect(() => {
+
+  }, []);
+
+  const updateCurrentlyEngaged = (section: SectionType, recentIndex: number) => {
     const selectedRecent = recentData[recentIndex];
     setSelectedContactUser(users.find(u => u.id === selectedRecent.id));
-    const current = getEngagedContact(user, selectedRecent);
+    const current = getEngagedContact(section, user, selectedRecent);
     setCurrentData(current);
 
     console.log(current.me.draftContent)
@@ -158,11 +157,10 @@ export const MainChatarea = ({
         smallScreenVisible={ smScreenActionAreaVisible }
         currentData={ currentData }
         recentData={ recentData }
-        section={ section }
-        setSection={ setSection }
-        onRecentLinkClick={ (contactIndex) => {
+        onSectionClick={ (section: SectionType) => updateCurrentlyEngaged(section, 0) }
+        onRecentLinkClick={ (contactIndex: number) => {
           smScreenActionAreaVisible && toggleActionAreaVisibility();
-          updateCurrentlyEngaged(contactIndex);
+          updateCurrentlyEngaged(currentData?.section ? currentData.section : SectionType.DIRECTS, contactIndex);
         }}
       />
       <MainChatareaEngagement

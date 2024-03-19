@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
 
 import { users } from "@/app/data/users";
-import { SectionType } from "@/app/enums/section-type";
 
 type Props = {
   setUser: (id: number) => void;
-  setSection: (section: SectionType) => void;
 }
 
 export const MainLogin = ({
   setUser,
-  setSection,
 }: Props) => {
   const [email, setEmail] = useState('grennerbennet@gmail.com');
   const [password, setPassword] = useState('123');
@@ -21,7 +18,6 @@ export const MainLogin = ({
     const user = users.find((user) => user.email === email && user.password === password);
     if (user) {
       setUser(user.id);
-      setSection(SectionType.DIRECTS);
     }
   };
 

@@ -12,8 +12,8 @@ type SectionProps = {
 }
 
 type Props = {
-  value: SectionType;
-  setter: (section: SectionType) => void;
+  selected: SectionType;
+  onSectionClick: (section: SectionType) => void;
 }
 
 const Section = ({
@@ -57,8 +57,8 @@ const Section = ({
 }
 
 export const MainChatareaSections = ({
-  value,
-  setter,
+  selected,
+  onSectionClick,
 }: Props) => {
   return (
     <div
@@ -70,8 +70,8 @@ export const MainChatareaSections = ({
             key={ index }
             text={ section.name }
             icon={ section.icon }
-            active={ section.name === value }
-            onClick={ () => setter(section.name) }
+            active={ section.name === selected }
+            onClick={ () => onSectionClick(section.name) }
           />
         ))
       }

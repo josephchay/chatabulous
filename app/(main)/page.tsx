@@ -6,17 +6,14 @@ import { UserInterface, users } from "@/app/data/users";
 import { MainHome } from "@/app/(main)/home";
 import { MainLogin } from "@/app/(main)/login";
 import { sessionStorageName } from "@/app/(main)/data";
-import {SectionType} from "@/app/enums/section-type";
 
 type SessionInterface = {
   user?: UserInterface;
-  section?: SectionType;
 }
 
 function MainPage() {
   const [session, setSession] = useState<SessionInterface>({
     user: undefined,
-    section: undefined,
   });
 
   useEffect(() => {
@@ -36,13 +33,6 @@ function MainPage() {
     setSession((prevState: any) => ({
       ...prevState,
       user: users.find((user: any) => user.id === id),
-    }));
-  }
-
-  const setSessionSection = (section: SectionType) => {
-    setSession((prevState: any) => ({
-      ...prevState,
-      section: section,
     }));
   }
 
@@ -75,16 +65,13 @@ function MainPage() {
         bg-white bg-opacity-[.98] backdrop-blur-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]
         flex"
       >
-        {session.user && session.section
+        {session.user
           ? <MainHome
             user={ session.user }
-            section={ session.section }
-            setSection={ setSessionSection }
             setUserDraft={ setSessionUserDraft }
           />
           : <MainLogin
             setUser={ setSessionUser }
-            setSection={ setSessionSection }
           />
         }
       </div>

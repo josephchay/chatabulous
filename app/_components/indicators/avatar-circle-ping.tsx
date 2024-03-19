@@ -39,7 +39,7 @@ export const AvatarCirclePing = ({
       />
       <div
         className={cn(
-          "absolute left-0 top-0 w-full h-full rounded-full animate-ping",
+          "absolute left-0 top-0 w-full h-full -z-[1] rounded-full animate-ping",
           color,
         )}
       >{ /* Ping Effect */ }</div>

@@ -1,8 +1,8 @@
-import { ConversationType } from "@/app/enums/conversation-type";
 import { capitalize } from "@/app/utils/strings";
+import {SectionType} from "@/app/enums/section-type";
 
 interface MainChatareaBreadcrumbProps {
-  section?: ConversationType;
+  section: SectionType;
   engagement?: string;
 }
 
@@ -10,7 +10,6 @@ export const MainChatareaBreadcrumb = ({
   section,
   engagement,
 }: MainChatareaBreadcrumbProps) => {
-  const defaultSection = section ? capitalize(section) : capitalize(ConversationType.DIRECTS);
   const defaultEngagement = engagement || null;
 
   return (
@@ -18,7 +17,7 @@ export const MainChatareaBreadcrumb = ({
       className="text-sm lg:text-base text-nowrap text-neutral-400 font-medium"
     >
       <span>
-        { defaultSection }
+        { capitalize(section) }
       </span>
       {defaultEngagement && (
         <>

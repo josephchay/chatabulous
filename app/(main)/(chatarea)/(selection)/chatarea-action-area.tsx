@@ -14,8 +14,7 @@ interface ChatareaActionAreaInterface {
   smallScreenVisible: boolean;
   currentData?: ConversationInfoInterface;
   recentData: RecentContactInterface[];
-  section: SectionType;
-  setSection: (section: SectionType) => void;
+  onSectionClick: (section: SectionType) => void;
   onRecentLinkClick: (contactIndex: number) => void;
 }
 
@@ -23,8 +22,7 @@ export const MainChatareaActionArea = ({
   smallScreenVisible,
   currentData,
   recentData,
-  section,
-  setSection,
+  onSectionClick,
   onRecentLinkClick,
 }: ChatareaActionAreaInterface) => {
   const [recentListScrollable, setRecentListScrollable] = useState<boolean>(false);
@@ -40,7 +38,7 @@ export const MainChatareaActionArea = ({
         className="mt-6 mb-12"
       >
         <MainChatareaBreadcrumb
-          section={ currentData?.section }
+          section={ currentData?.section ? currentData?.section : SectionType.DIRECTS }
           engagement={ currentData?.other.name }
         />
       </div>
@@ -49,8 +47,8 @@ export const MainChatareaActionArea = ({
         className='mt-6 ml-2'
       >
         <MainChatareaSections
-          value={ section }
-          setter={ setSection }
+          selected={ currentData?.section ? currentData?.section : SectionType.DIRECTS }
+          onSectionClick={ onSectionClick }
         />
       </div>
       {currentData && (

@@ -1,10 +1,10 @@
 import { StaticImageData } from "next/image";
 
-import { ConversationType } from "@/app/enums/conversation-type";
+import { SectionType } from "@/app/enums/section-type";
 import { UserStatus } from "@/app/enums/user-status";
 
 export interface ConversationInfoInterface {
-  section: ConversationType;
+  section: SectionType;
   other: {
     id: number;
     name: string;
