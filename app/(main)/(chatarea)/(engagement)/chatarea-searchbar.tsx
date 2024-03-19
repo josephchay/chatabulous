@@ -1,6 +1,6 @@
 import {FiBell, FiCommand, FiSearch} from "react-icons/fi";
 import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
-import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
+import {CircleStatus} from "@/app/_components/indicators/enums/circle-status";
 
 export const MainChatareaSearchbar = () => {
   return (
@@ -36,7 +36,7 @@ export const MainChatareaSearchbar = () => {
         >
           <CircleIndicator
             switchedOn={ true }
-            status={ CircleIndicatorStatus.ALERT }
+            status={ CircleStatus.ALERT }
           />
         </div>
       </div>

@@ -1,21 +1,22 @@
 import { cn } from "@/lib/utils";
-import {
-  CircleIndicatorStatus,
-  CircleIndicatorType,
-  getIndicatorColor
-} from "@/app/_components/indicators/enums/circle-indicator-status";
 
-interface BorderedCircleIndicatorProp {
+import {
+  CircleStatus,
+  CircleIndicatorType,
+} from "@/app/_components/indicators/enums/circle-status";
+import { getIndicatorColor } from "@/app/_components/indicators/utils/color";
+
+type Props = {
   switchedOn: boolean;
-  status?: CircleIndicatorStatus;
+  status?: CircleStatus;
   ping?: boolean;
 }
 
 export const BorderedCircleIndicator = ({
   switchedOn,
-  status = CircleIndicatorStatus.EMPHASIS,
+  status = CircleStatus.EMPHASIS,
   ping = false
-}: BorderedCircleIndicatorProp) => {
+}: Props) => {
   const color = getIndicatorColor(CircleIndicatorType.FILLED, switchedOn, status);
 
   return (

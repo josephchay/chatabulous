@@ -2,8 +2,8 @@
 
 import {useEffect, useState} from "react";
 
-import { MenuLink } from "@/app/(main)/(navbar)/_components/menu-link";
-import { MenuProfile } from "@/app/(main)/(navbar)/_components/menu-profile";
+import { MenuLink } from "@/app/(main)/(navbar)/components/menu-link";
+import { MenuProfile } from "@/app/(main)/(navbar)/components/menu-profile";
 import { FiAperture, FiMessageSquare, FiPhone, FiSettings, FiUser } from "react-icons/fi";
 import useBetterMediaQuery from "@/app/hooks/useBetterMediaQuery";
 import {UserInterface} from "@/app/data/users";

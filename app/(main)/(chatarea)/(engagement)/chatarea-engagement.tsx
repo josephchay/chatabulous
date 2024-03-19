@@ -51,7 +51,7 @@ export const MainChatareaEngagement = ({
   return (
     <div
       className={cn(
-        "w-full im:w-4/5 lg:w-5/6 h-full flex-col",
+        "w-full im:w-4/5 lg:w-5/6 h-full im:flex flex-col",
         smallScreenVisible ? "flex" : "hidden",
       )}
     >

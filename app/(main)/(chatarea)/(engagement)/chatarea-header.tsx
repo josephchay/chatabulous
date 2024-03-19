@@ -1,6 +1,6 @@
 import {FiFilter, FiInfo, FiPhone, FiVideo} from "react-icons/fi";
 import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
-import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
+import {CircleStatus} from "@/app/_components/indicators/enums/circle-status";
 import {UserStatus} from "@/app/enums/user-status";
 
 interface MainChatareaHeaderProps {
@@ -54,7 +54,7 @@ export const MainChatareaHeader = ({
           >
             <CircleIndicator
               switchedOn={ contactStatus === UserStatus.ONLINE || contactStatus === UserStatus.TYPING}
-              status={ CircleIndicatorStatus.SUCCESS }
+              status={ CircleStatus.SUCCESS }
               ping={ contactStatus === UserStatus.TYPING }
             />
             <h2

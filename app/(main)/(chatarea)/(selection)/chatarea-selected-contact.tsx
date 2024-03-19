@@ -40,7 +40,7 @@ export const MainChatareaSelectedContact = ({
           <li>
             <div
               className={cn(
-                "flex items-center no-underline rounded-lg mr-1 py-2 px-2",
+                "flex items-center no-underline rounded-lg mr-1 py-2 px-3",
               )}
             >
               <Image

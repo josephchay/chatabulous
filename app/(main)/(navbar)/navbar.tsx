@@ -1,7 +1,7 @@
 "use client";
 
-import { MainLogo } from "@/app/(main)/(navbar)/_components/logo";
-import { MainMenu } from "@/app/(main)/(navbar)/_components/menu";
+import { MainLogo } from "@/app/(main)/(navbar)/components/logo";
+import { MainMenu } from "@/app/(main)/(navbar)/components/menu";
 import { logoImgPath, logoName } from "@/app/(main)/(navbar)/data";
 import {UserInterface} from "@/app/data/users";
 

@@ -1,17 +1,6 @@
-export enum CircleIndicatorStatus {
-  INFO,
-  EMPHASIS,
-  SUCCESS,
-  WARNING,
-  ALERT,
-}
+import { CircleStatus, CircleIndicatorType } from "@/app/_components/indicators/enums/circle-status";
 
-export enum CircleIndicatorType {
-  FILLED,
-  BORDERED
-}
-
-export const getIndicatorColor = (type: CircleIndicatorType, switchedOn: boolean, status: CircleIndicatorStatus) => {
+export const getIndicatorColor = (type: CircleIndicatorType, switchedOn: boolean, status: CircleStatus) => {
   let colorType;
 
   switch (type) {
@@ -31,15 +20,15 @@ export const getIndicatorColor = (type: CircleIndicatorType, switchedOn: boolean
   }
 
   switch (status) {
-    case CircleIndicatorStatus.EMPHASIS:
+    case CircleStatus.EMPHASIS:
       return colorType === 'bg' ? 'bg-neutral-800' : 'border-neutral-800';
-    case CircleIndicatorStatus.SUCCESS:
+    case CircleStatus.SUCCESS:
       return colorType === 'bg' ? 'bg-green-500' : 'border-green-500';
-    case CircleIndicatorStatus.WARNING:
+    case CircleStatus.WARNING:
       return colorType === 'bg' ? 'bg-yellow-500' : 'border-yellow-500';
-    case CircleIndicatorStatus.ALERT:
+    case CircleStatus.ALERT:
       return colorType === 'bg' ? 'bg-red-500' : 'border-red-500';
-    case CircleIndicatorStatus.INFO:
+    case CircleStatus.INFO:
     default:
       return colorType === 'bg' ? 'bg-neutral-400/60' : 'border-neutral-400/60';
   }

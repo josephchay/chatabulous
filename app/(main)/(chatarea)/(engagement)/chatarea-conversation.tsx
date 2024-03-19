@@ -8,7 +8,7 @@ import Image, {StaticImageData} from "next/image";
 import {messageActionMenuActions, placeholderAvatar} from "@/app/(main)/(chatarea)/(engagement)/data";
 import {ConversationMessageStatus} from "@/app/enums/conversation-message-status";
 import {BorderedCircleIndicator} from "@/app/_components/indicators/bordered-circle-indicator";
-import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
+import {CircleStatus} from "@/app/_components/indicators/enums/circle-status";
 import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
 import {useClickOutside} from "@/app/hooks/useClickOutside";
 import {Emoji, recommended} from "@/app/_components/icons/emojis";
@@ -89,11 +89,11 @@ const getFeedbackIndicatorStatus = (status: ConversationMessageStatus) => {
   switch (status) {
     case ConversationMessageStatus.PENDING:
     case ConversationMessageStatus.SENT:
-      return CircleIndicatorStatus.INFO;
+      return CircleStatus.INFO;
     case ConversationMessageStatus.READ:
-      return CircleIndicatorStatus.SUCCESS;
+      return CircleStatus.SUCCESS;
     case ConversationMessageStatus.FAILED:
-      return CircleIndicatorStatus.ALERT;
+      return CircleStatus.ALERT;
   }
 }
 
@@ -450,8 +450,8 @@ export const MainChatareaConversation = ({
   const [finalThreadDate, setFinalThreadDate] = useState<string>('');
 
   useEffect(() => {
-
-    if (data && data.threads) { // Add a null check for data and data.threads
+    console.log(data)
+    if (data && data.threads) {
       const threadKeys = Object.keys(data.threads);
       if (threadKeys.length > 0) {
         const lastDate = threadKeys[threadKeys.length - 1];
@@ -480,7 +480,7 @@ export const MainChatareaConversation = ({
       className="h-full flex flex-col-reverse overflow-y-auto custom-scroll"
     >
       {
-        data ? (
+        data !== undefined ? (
           <div>
             {Object.keys(data.threads).map((date: string, index: number, datesArr: string[]) => {
               const thread = data.threads[date as keyof typeof data];

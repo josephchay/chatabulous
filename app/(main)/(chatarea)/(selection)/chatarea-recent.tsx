@@ -8,7 +8,8 @@ import { RecentContactInterface } from "@/app/interfaces/recent-contact";
 import { useEffect, useRef } from "react";
 import { CircleIndicator } from "@/app/_components/indicators/circle-indicator";
 import { UserStatus } from "@/app/enums/user-status";
-import { CircleIndicatorStatus } from "@/app/_components/indicators/enums/circle-indicator-status";
+import { CircleStatus } from "@/app/_components/indicators/enums/circle-status";
+import {AvatarCirclePing} from "@/app/_components/indicators/avatar-circle-ping";
 
 interface MainChatareaRecentInterface {
   setScrollable: (scrollable: boolean) => void;
@@ -70,35 +71,35 @@ export const MainChatareaRecent = ({
                     href="#"
                     onClick={ () => handleLinkClick(index) }
                     className={cn(
-                      "flex items-center no-underline rounded-lg mr-1 py-2 px-2",
+                      "flex items-center no-underline rounded-lg mr-1 py-2 px-3",
                       index === 0 ? "mb-2" : "my-2",
                       selected?.other.id === user.id ? "bg-neutral-200/60" : ""
                     )}
                   >
-                    <Image
-                      className="w-8 h-8 rounded-full object-cover object-center shrink-0 mr-3"
-                      src={ user.img }
-                      width={ 200 }
-                      height={ 200 }
-                      alt=""
-                    />
-                    <div
-                      className="relative mr-3 w-full whitespace-nowrap overflow-hidden text-ellipsis text-xs lg:text-sm text-neutral-800 font-medium"
-                    >
-                      <p>
-                        { isLgScreen ? user.name : `${firstName.charAt(0)}. ${lastName}` }
-                      </p>
+                    {user.status === UserStatus.TYPING ? (
                       <div
-                        className="absolute top-1/2 right-1 -translate-y-1/2"
+                        className="mr-3"
                       >
-                        {user.status === UserStatus.TYPING && (
-                          <CircleIndicator
-                            switchedOn={ true }
-                            status={ CircleIndicatorStatus.INFO }
-                            ping={ true }
-                          />
-                        )}
+                        <AvatarCirclePing
+                          img={ user.img }
+                          size={ 32 }
+                          switchedOn={ true }
+                          status={ CircleStatus.INFO }
+                        />
                       </div>
+                    ) : (
+                      <Image
+                        className="w-8 h-8 rounded-full object-cover object-center shrink-0 mr-3"
+                        src={ user.img }
+                        width={ 200 }
+                        height={ 200 }
+                        alt=""
+                      />
+                    )}
+                    <div
+                      className="relative mr-3 w-full text-xs lg:text-sm truncate text-neutral-800 font-medium"
+                    >
+                      { isLgScreen ? user.name : `${firstName.charAt(0)}. ${lastName}` }
                     </div>
                   </Link>
                 </li>
