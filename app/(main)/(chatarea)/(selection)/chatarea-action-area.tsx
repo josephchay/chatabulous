@@ -39,7 +39,7 @@ export const MainChatareaActionArea = ({
       >
         <MainChatareaBreadcrumb
           section={ currentData?.section ? currentData?.section : SectionType.DIRECTS }
-          engagement={ currentData?.other.name }
+          engagement={ currentData?.respondent.name }
         />
       </div>
       <MainChatareaNewButton />
@@ -53,8 +53,8 @@ export const MainChatareaActionArea = ({
       </div>
       {currentData && (
         <MainChatareaSelectedContact
-          img={ currentData?.other.img }
-          name={ currentData?.other.name }
+          img={ currentData?.respondent.img }
+          name={ currentData?.respondent.name }
           haveRightMargin={ recentListScrollable }
         />
       )}

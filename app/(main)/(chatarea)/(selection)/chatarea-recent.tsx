@@ -73,7 +73,7 @@ export const MainChatareaRecent = ({
                     className={cn(
                       "flex items-center no-underline rounded-lg mr-1 py-2 px-3",
                       index === 0 ? "mb-2" : "my-2",
-                      selected?.other.id === user.id ? "bg-neutral-200/60" : ""
+                      selected?.respondent.id === user.id ? "bg-neutral-200/60" : ""
                     )}
                   >
                     {user.status === UserStatus.TYPING ? (

@@ -33,14 +33,14 @@ export interface UserInterface {
   name: string;
   img: StaticImageData;
   status: UserStatus;
-  typingTo: number | false;  // user id typing to, otherwise false
+  typingToConversationId: number | false;  // conversation id typing to, otherwise false
   lastSeenDuration: string;
   drafts: UserDraftInterface[];
-  lastTalkedTo: number;
+  lastTalkedToConversationId: number;
 }
 
 export interface UserDraftInterface {
-  id: number; // other user id
+  conversationId: number; // other user id
   content: string;
   time: string;
 }
@@ -53,21 +53,21 @@ export const users: UserInterface[] = [
     name: 'Grenner Bennet',
     img: profileImg1,
     status: UserStatus.TYPING,
-    typingTo: 3,
+    typingToConversationId: 3,
     lastSeenDuration: 'now',
     drafts: [
       {
-        id: 2,
+        conversationId: 2,
         content: 'You know the fe',
         time: '10:01 AM',
       },
       {
-        id: 3,
+        conversationId: 3,
         content: 'I was aski',
         time: '10:01 AM',
       },
     ],
-    lastTalkedTo: 4,
+    lastTalkedToConversationId: 4,
   },
   {
     id: 2,
@@ -76,10 +76,10 @@ export const users: UserInterface[] = [
     name: 'Jasmine Hughes',
     img: profileImg2,
     status: UserStatus.TYPING,
-    typingTo: 1,
+    typingToConversationId: 1,
     lastSeenDuration: 'now',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 3,
@@ -88,10 +88,10 @@ export const users: UserInterface[] = [
     name: 'Mia Carter',
     img: profileImg3,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '3 minutes ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 4,
@@ -100,10 +100,10 @@ export const users: UserInterface[] = [
     name: 'Eleanor Pena',
     img: profileImg4,
     status: UserStatus.ONLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '1 hour ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 5,
@@ -112,10 +112,10 @@ export const users: UserInterface[] = [
     name: 'Aria Smith',
     img: profileImg5,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '1 minute ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 6,
@@ -124,10 +124,10 @@ export const users: UserInterface[] = [
     name: 'Luna Williams',
     img: profileImg6,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '4 minutes ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 7,
@@ -136,10 +136,10 @@ export const users: UserInterface[] = [
     name: 'Ava Johnson',
     img: profileImg7,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '5 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 8,
@@ -148,10 +148,10 @@ export const users: UserInterface[] = [
     name: 'Scarlett Brown',
     img: profileImg8,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '3 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 9,
@@ -160,10 +160,10 @@ export const users: UserInterface[] = [
     name: 'Aurora Green',
     img: profileImg9,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '10 minutes ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 10,
@@ -172,10 +172,10 @@ export const users: UserInterface[] = [
     name: 'Chloe Davis',
     img: profileImg10,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '1 day ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 11,
@@ -184,10 +184,10 @@ export const users: UserInterface[] = [
     name: 'Isabella White',
     img: profileImg11,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '1 minute ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 12,
@@ -196,10 +196,10 @@ export const users: UserInterface[] = [
     name: 'Sophia Rodriguez',
     img: profileImg12,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '2 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 13,
@@ -208,10 +208,10 @@ export const users: UserInterface[] = [
     name: 'Emily Taylor',
     img: profileImg13,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '7 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 14,
@@ -220,10 +220,10 @@ export const users: UserInterface[] = [
     name: 'Grace Martinez',
     img: profileImg14,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '3 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 15,
@@ -232,10 +232,10 @@ export const users: UserInterface[] = [
     name: 'Zoe Anderson',
     img: profileImg15,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '3 days ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 16,
@@ -244,10 +244,10 @@ export const users: UserInterface[] = [
     name: 'Lily Thomas',
     img: profileImg16,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '4 days ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 17,
@@ -256,10 +256,10 @@ export const users: UserInterface[] = [
     name: 'Lucy Harris',
     img: profileImg17,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '2 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 18,
@@ -268,10 +268,10 @@ export const users: UserInterface[] = [
     name: 'Aiden Martin',
     img: profileImg18,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '2 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 19,
@@ -280,10 +280,10 @@ export const users: UserInterface[] = [
     name: 'Jackson Garcia',
     img: profileImg19,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '8 days ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 20,
@@ -292,10 +292,10 @@ export const users: UserInterface[] = [
     name: 'Mateo Wright',
     img: profileImg20,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '1 hour ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 21,
@@ -304,10 +304,10 @@ export const users: UserInterface[] = [
     name: 'Leo Hill',
     img: profileImg21,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '40 minutes ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 22,
@@ -316,10 +316,10 @@ export const users: UserInterface[] = [
     name: 'Hudson King',
     img: profileImg22,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '3 hours ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 23,
@@ -328,10 +328,10 @@ export const users: UserInterface[] = [
     name: 'Eli Scott',
     img: profileImg23,
     status: UserStatus.OFFLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: '49 minutes ago',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
   {
     id: 24,
@@ -340,9 +340,9 @@ export const users: UserInterface[] = [
     name: 'Ezra Young',
     img: profileImg24,
     status: UserStatus.ONLINE,
-    typingTo: false,
+    typingToConversationId: false,
     lastSeenDuration: 'now',
     drafts: [],
-    lastTalkedTo: 2,
+    lastTalkedToConversationId: 2,
   },
 ];

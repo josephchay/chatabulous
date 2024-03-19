@@ -3,8 +3,8 @@ import { ConversationMessageStatus } from "@/app/enums/conversation-message-stat
 
 export interface ConversationInterface {
   id: number;
-  users: number[];
-  user_initiated: number;
+  userIds: number[];
+  initiatorUserId: number;
   type: ConversationType;
   threads: ConversationThreadInterface;
 }

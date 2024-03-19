@@ -2,11 +2,18 @@ import { ConversationMessageStatus } from "@/app/enums/conversation-message-stat
 import { ConversationType } from "@/app/enums/conversation-type";
 import { ConversationInterface } from "@/app/interfaces/conversation";
 
+/**
+ * Conversations data.
+ *
+ * Each conversation has 1 initiator and 1 or more respondents.
+ * The initiator is the user who started the conversation.
+ * The respondent(s) is/are the users who are part of the conversation.
+ */
 export const conversations: ConversationInterface[] = [
   {
     id: 1,
-    users: [1, 2],
-    user_initiated: 2,
+    userIds: [1, 2],
+    initiatorUserId: 2,
     type: ConversationType.DIRECTS,
     threads: {
       '03-05-2024': [
@@ -147,8 +154,8 @@ export const conversations: ConversationInterface[] = [
   },
   {
     id: 2,
-    users: [1, 7],
-    user_initiated: 7,
+    userIds: [1, 7],
+    initiatorUserId: 7,
     type: ConversationType.DIRECTS,
     threads: {
       '03-07-2024': [
@@ -227,8 +234,8 @@ export const conversations: ConversationInterface[] = [
   },
   {
     id: 3,
-    users: [1, 3],
-    user_initiated: 1,
+    userIds: [1, 3],
+    initiatorUserId: 1,
     type: ConversationType.DIRECTS,
     threads: {
       '03-08-2024': [
@@ -299,8 +306,8 @@ export const conversations: ConversationInterface[] = [
   },
   {
     id: 4,
-    users: [1, 4],
-    user_initiated: 4,
+    userIds: [1, 4],
+    initiatorUserId: 4,
     type: ConversationType.DIRECTS,
     threads: {
       '03-10-2024': [
@@ -339,8 +346,8 @@ export const conversations: ConversationInterface[] = [
   },
   {
     id: 5,
-    users: [2, 10],
-    user_initiated: 10,
+    userIds: [2, 10],
+    initiatorUserId: 10,
     type: ConversationType.DIRECTS,
     threads: {
       '03-12-2024': [
@@ -379,8 +386,8 @@ export const conversations: ConversationInterface[] = [
   },
   {
     id: 6,
-    users: [3, 8],
-    user_initiated: 8,
+    userIds: [3, 8],
+    initiatorUserId: 8,
     type: ConversationType.DIRECTS,
     threads: {
       '03-14-2024': [
@@ -429,8 +436,8 @@ export const conversations: ConversationInterface[] = [
   },
   {
     id: 7,
-    users: [1, 8],
-    user_initiated: 1,
+    userIds: [1, 8],
+    initiatorUserId: 1,
     type: ConversationType.DIRECTS,
     threads: {
       '03-15-2024': [
@@ -511,8 +518,8 @@ export const conversations: ConversationInterface[] = [
   },
   {
     id: 8,
-    users: [1, 5],
-    user_initiated: 5,
+    userIds: [1, 5],
+    initiatorUserId: 5,
     type: ConversationType.DIRECTS,
     threads: {
       '03-16-2024': [

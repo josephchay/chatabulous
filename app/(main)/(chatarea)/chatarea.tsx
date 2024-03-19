@@ -18,20 +18,20 @@ type Props = {
   setUserDraft: (contact: UserInterface | undefined, draft: any) => void;
 }
 
-const getEngagedContact = (section: SectionType, current: UserInterface, contact: RecentContactInterface) => {
+const getEngagedContact = (section: SectionType, current: UserInterface, contact: RecentContactInterface): ConversationInfoInterface => {
   return {
     section: section,
-    other: {
+    respondent: {
       id: contact.id,
       name: contact.name,
       img: contact.img,
       status: contact.status,
-      typingTo: contact.typingTo,
+      typingToConversationId: contact.typingToConversationId,
       lastSeenDuration: contact.lastSeenDuration,
     },
-    me: {
+    initiator: {
       id: current.id,
-      draftContent: current.drafts.find(d => d.id === contact.id)?.content || '',
+      draftContent: current.drafts.find(d => conversations[d.conversationId])?.content || '',
     }
   };
 };
@@ -48,10 +48,10 @@ export const MainChatarea = ({
 
   useEffect(() => {
     const lastChats: LastChats[] = [];
-    const userConversations = conversations.filter((conv) => conv.users.includes(user.id));
+    const userConversations = conversations.filter((conv) => conv.userIds.includes(user.id));
 
     userConversations.forEach(conversation => {
-      const respondentUserId = conversation.users.find(userId => userId !== user.id);
+      const respondentUserId = conversation.userIds.find(userId => userId !== user.id);
 
       if (respondentUserId) {
         const dates = Object.keys(conversation.threads);
@@ -71,21 +71,19 @@ export const MainChatarea = ({
       return dateB.getTime() - dateA.getTime();
     }).reverse();
 
-    const recent = lastChats.map((lastChat, index) => {
+    const recent = lastChats.map((lastChat, index): RecentContactInterface | null => {
       const date = Object.keys(lastChat)[0];
       const userId = lastChat[date];
       const respondentUser = users.find(u => u.id === userId);
 
       if (respondentUser) {
-        const lastTalked = user.lastTalkedTo === respondentUser.id;
         return {
           id: respondentUser.id,
           name: respondentUser.name,
           img: respondentUser.img,
           status: respondentUser.status,
-          typingTo: respondentUser.typingTo,
+          typingToConversationId: respondentUser.typingToConversationId,
           lastSeenDuration: respondentUser.lastSeenDuration,
-          lastTalked,
         };
       }
 
@@ -93,13 +91,13 @@ export const MainChatarea = ({
     }).filter(Boolean) as RecentContactInterface[]; // Filter out undefined values and assert type to RecentInterface
 
     setRecentData(recent);
-  }, [user.id, user.lastTalkedTo]);
+  }, [user.id, user.lastTalkedToConversationId]);
 
   useEffect(() => {
-    const respondentUser = currentData?.other;
+    const respondentUser = currentData?.respondent;
 
     const conversation = conversations.find(conv => {
-      if (conv.users.includes(user.id) && conv.users.includes(respondentUser?.id as number)) {
+      if (conv.userIds.includes(user.id) && conv.userIds.includes(respondentUser?.id as number)) {
         return conv;
       }
     });
@@ -124,7 +122,7 @@ export const MainChatarea = ({
     // }
 
     setConversationData(conversation);
-  }, [currentData?.other, user.id]);
+  }, [currentData?.respondent, user.id]);
 
   useEffect(() => {
 
@@ -136,7 +134,7 @@ export const MainChatarea = ({
     const current = getEngagedContact(section, user, selectedRecent);
     setCurrentData(current);
 
-    console.log(current.me.draftContent)
+    console.log(current.initiator.draftContent)
   }
 
   const [smScreenActionAreaVisible, setSmScreenActionAreaVisible] = useState(true);

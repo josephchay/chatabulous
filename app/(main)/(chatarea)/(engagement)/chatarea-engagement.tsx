@@ -66,22 +66,22 @@ export const MainChatareaEngagement = ({
         <MainChatareaSearchbar />
       </div>
       <MainChatareaHeader
-        contactName={ currentData?.other.name }
-        contactStatus={ currentData?.other.status }
-        contactLastSeenDuration={ currentData?.other.lastSeenDuration }
+        contactName={ currentData?.respondent.name }
+        contactStatus={ currentData?.respondent.status }
+        contactLastSeenDuration={ currentData?.respondent.lastSeenDuration }
       />
       <div
         className="flex flex-col overflow-hidden h-full mt-4 mb-6 mx-6 rounded-xl border border-neutral-400/60"
       >
         <MainChatareaConversation
           data={ conversationData }
-          initiatorUserData={ currentData?.me }
-          respondentUserData={ currentData?.other }
+          initiatorUserData={ currentData?.initiator }
+          respondentUserData={ currentData?.respondent }
         />
         {conversationData && (
           <MainChatareaForm
             currentData={ currentData }
-            hasDraft={ user.drafts.some(d => d.id === currentData?.other.id) }
+            hasDraft={ user.drafts.some(d => d.conversationId === currentData?.respondent.id) }
             setDraft={ (draft: UserDraftInterface) => setUserDraft(draft) }
           />
         )}

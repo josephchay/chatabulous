@@ -92,7 +92,7 @@ export const MainChatareaForm = ({
 
   useEffect(() => {
     if (currentData) {
-      const draftContent = currentData?.me.draftContent;
+      const draftContent = currentData?.initiator.draftContent;
 
       if (draftContent) {
         setTextareaValue(draftContent);
@@ -107,7 +107,7 @@ export const MainChatareaForm = ({
 
     if (currentData) {
       setDraft({
-        id: currentData.other.id,
+        conversationId: currentData.respondent.id,
         content: targetValue,
         time: getFormatted12HourTime(),
       });

@@ -1,22 +1,26 @@
 "use client";
 
-import {cn} from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState} from "react";
-import {FiLock, FiPlus} from "react-icons/fi";
-import Image, {StaticImageData} from "next/image";
+import { FiLock, FiPlus } from "react-icons/fi";
+import Image, { StaticImageData } from "next/image";
 
-import {messageActionMenuActions, placeholderAvatar} from "@/app/(main)/(chatarea)/(engagement)/data";
-import {ConversationMessageStatus} from "@/app/enums/conversation-message-status";
-import {BorderedCircleIndicator} from "@/app/_components/indicators/bordered-circle-indicator";
-import {CircleStatus} from "@/app/_components/indicators/enums/circle-status";
-import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
-import {useClickOutside} from "@/app/hooks/useClickOutside";
-import {Emoji, recommended} from "@/app/_components/icons/emojis";
+import { messageActionMenuActions, placeholderAvatar } from "@/app/(main)/(chatarea)/(engagement)/data";
+import { ConversationMessageStatus } from "@/app/enums/conversation-message-status";
+import { BorderedCircleIndicator } from "@/app/_components/indicators/bordered-circle-indicator";
+import { CircleStatus } from "@/app/_components/indicators/enums/circle-status";
+import { CircleIndicator } from "@/app/_components/indicators/circle-indicator";
+import { useClickOutside } from "@/app/hooks/useClickOutside";
+import { Emoji, recommended } from "@/app/_components/icons/emojis";
 import {
     ConversationInterface,
 } from "@/app/interfaces/conversation";
-import {UserStatus} from "@/app/enums/user-status";
-import {getDate, getFormatted12HourTime, toDynamicFormattedDate, toFormattedDate} from "@/app/utils/datetime";
+import { UserStatus } from "@/app/enums/user-status";
+import { getDate, getFormatted12HourTime, toDynamicFormattedDate } from "@/app/utils/datetime";
+import {
+  ConversationInfoInitiatorInterface,
+  ConversationInfoRespondentInterface
+} from "@/app/interfaces/conversation-info";
 
 interface ThreadDateProps {
   date: string;
@@ -55,18 +59,8 @@ type MessageActionMenuProps = {
 
 type Props = {
   data?: ConversationInterface;
-  initiatorUserData?: {
-    id: number;
-    draftContent: string;
-  };
-  respondentUserData?: {
-    id: number;
-    name: string;
-    img: StaticImageData;
-    status: UserStatus;
-    typingTo: number | false;  // user id typing to, otherwise false
-    lastSeenDuration: string;
-  };
+  initiatorUserData?: ConversationInfoInitiatorInterface;
+  respondentUserData?: ConversationInfoRespondentInterface;
 }
 
 const ThreadDate = ({
@@ -545,7 +539,7 @@ export const MainChatareaConversation = ({
                 </div>
               )}
             )}
-            {respondentUserData && respondentUserData?.typingTo === initiatorUserData?.id && (
+            {respondentUserData && respondentUserData?.typingToConversationId === data.id && (
               <div>
                 {finalThreadDate !== getDate() && (
                   <ThreadDate
