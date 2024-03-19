@@ -1,4 +1,4 @@
-export enum MessageStatus {
+export enum ConversationMessageStatus {
   TYPING,
   PENDING,
   SENT,

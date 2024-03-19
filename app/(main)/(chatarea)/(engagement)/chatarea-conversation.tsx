@@ -1,20 +1,28 @@
-import { useEffect, useRef, useState} from "react";
-import {FiCopy, FiCornerUpLeft, FiLock, FiPlus, FiTrash2} from "react-icons/fi";
-import Image, {StaticImageData} from "next/image";
+"use client";
+
 import {cn} from "@/lib/utils";
-import {current, currentConversation, messageActionMenuActions} from "@/app/(main)/(chatarea)/(engagement)/data";
-import {MessageStatus} from "@/app/(main)/(chatarea)/(engagement)/enums/message-status";
+import { useEffect, useRef, useState} from "react";
+import {FiLock, FiPlus} from "react-icons/fi";
+import Image, {StaticImageData} from "next/image";
+
+import {messageActionMenuActions, placeholderAvatar} from "@/app/(main)/(chatarea)/(engagement)/data";
+import {ConversationMessageStatus} from "@/app/enums/conversation-message-status";
 import {BorderedCircleIndicator} from "@/app/_components/indicators/bordered-circle-indicator";
 import {CircleIndicatorStatus} from "@/app/_components/indicators/enums/circle-indicator-status";
 import {CircleIndicator} from "@/app/_components/indicators/circle-indicator";
-import {useClickOutside} from "@/app/_hooks/useClickOutside";
+import {useClickOutside} from "@/app/hooks/useClickOutside";
 import {Emoji, recommended} from "@/app/_components/icons/emojis";
+import {
+    ConversationInterface,
+} from "@/app/interfaces/conversation";
+import {UserStatus} from "@/app/enums/user-status";
+import {getDate, getFormatted12HourTime, toDynamicFormattedDate, toFormattedDate} from "@/app/utils/datetime";
 
-interface DateProps {
+interface ThreadDateProps {
   date: string;
 }
 
-interface MessageOtherProps {
+interface RespondentMessageProps {
   name: string;
   img: StaticImageData;
   msg: string;
@@ -24,9 +32,9 @@ interface MessageOtherProps {
   disableScroll: (active: boolean) => void;
 }
 
-interface MessageMeProps {
+interface InitiatorMessageProps {
   msg: string;
-  msgStatus: MessageStatus;
+  msgStatus: ConversationMessageStatus;
   time: string;
   reactions: {emoji: string, count: number}[] | [];
   isLastOfGroup: boolean;
@@ -34,20 +42,36 @@ interface MessageMeProps {
   disableScroll: (active: boolean) => void;
 }
 
-interface MessageStatusFeedbackProps {
-  status: MessageStatus;
+type MessageStatusFeedbackProps = {
+  status: ConversationMessageStatus;
 }
 
-interface MessageActionMenuProps {
+type MessageActionMenuProps = {
   senderType: 'other' | 'me';
   setShow: (show: Boolean) => void;
   disableScroll: (active: boolean) => void;
-  meSentStatus?: MessageStatus;
+  meSentStatus?: ConversationMessageStatus;
 }
 
-const ConversationDate = ({
+type Props = {
+  data?: ConversationInterface;
+  initiatorUserData?: {
+    id: number;
+    draftContent: string;
+  };
+  respondentUserData?: {
+    id: number;
+    name: string;
+    img: StaticImageData;
+    status: UserStatus;
+    typingTo: number | false;  // user id typing to, otherwise false
+    lastSeenDuration: string;
+  };
+}
+
+const ThreadDate = ({
   date,
-}: DateProps) => {
+}: ThreadDateProps) => {
   return (
     <div
       className="flex items-center justify-center my-8"
@@ -61,14 +85,14 @@ const ConversationDate = ({
   )
 }
 
-const getFeedbackIndicatorStatus = (status: MessageStatus) => {
+const getFeedbackIndicatorStatus = (status: ConversationMessageStatus) => {
   switch (status) {
-    case MessageStatus.PENDING:
-    case MessageStatus.SENT:
+    case ConversationMessageStatus.PENDING:
+    case ConversationMessageStatus.SENT:
       return CircleIndicatorStatus.INFO;
-    case MessageStatus.READ:
+    case ConversationMessageStatus.READ:
       return CircleIndicatorStatus.SUCCESS;
-    case MessageStatus.FAILED:
+    case ConversationMessageStatus.FAILED:
       return CircleIndicatorStatus.ALERT;
   }
 }
@@ -78,7 +102,7 @@ const MessageStatusFeedback = ({
 }: MessageStatusFeedbackProps) => {
   return (
     <>
-      {status === MessageStatus.PENDING ? (
+      {status === ConversationMessageStatus.PENDING ? (
         <BorderedCircleIndicator
           switchedOn={ true }
           status={ getFeedbackIndicatorStatus(status) }
@@ -93,7 +117,7 @@ const MessageStatusFeedback = ({
   );
 };
 
-const MessageOther = ({
+const RespondentMessage = ({
   name,
   img,
   msg,
@@ -101,7 +125,7 @@ const MessageOther = ({
   reactions,
   isLastOfGroup,
   disableScroll,
-}: MessageOtherProps) => {
+}: RespondentMessageProps) => {
   const [showMenu, setShowMenu] = useState<Boolean>(false);
 
   const handleMsgAction = (e: React.MouseEvent<HTMLParagraphElement>) => {
@@ -133,16 +157,16 @@ const MessageOther = ({
             <div
               onContextMenu={ handleMsgAction }
               className={cn(
-                "max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold " +
+                "max-w-[24rem] lg:max-w-[32rem] py-2.5 px-3 rounded-xl text-xs lg:text-sm font-semibold " +
                 "bg-purple-200/60 text-neutral-800 selection:bg-neutral-800 selection:text-purple-200",
                 isLastOfGroup ? "rounded-bl-sm" : "",
-                msg === '' ? "w-14" : ""
+                msg === '' ? "w-14" : '',
               )}
             >
-              <p>
+              <div>
                 { msg === '' ? (
                   <div
-                    className="h-[1.2rem] flex items-center justify-between"
+                    className="h-full py-1 flex items-center justify-between"
                   >
                     {Array.from({ length: 3 }).map((_, index) => (
                       <div
@@ -158,7 +182,7 @@ const MessageOther = ({
                 ): (
                   msg
                 )}
-              </p>
+              </div>
               {reactions.length > 0 && (
                 <div
                   className="text-right mt-2"
@@ -168,8 +192,8 @@ const MessageOther = ({
                       key={ index }
                       className="inline-block mx-[.1rem] p-1 rounded-lg bg-purple-300/60 cursor-pointer"
                     >
-                  { reaction.emoji }
-                </span>
+                      { reaction.emoji }
+                    </span>
                   ))}
                 </div>
               )}
@@ -187,12 +211,12 @@ const MessageOther = ({
               className="flex items-center mt-1 ml-2"
             >
               <p
-                className="mr-2 text-xs font-semibold text-neutral-400"
+                className="mr-2 text-[.65rem] lg:text-xs font-semibold text-neutral-400"
               >
                 { name }
               </p>
               <p
-                className="text-xs font-medium text-neutral-400/60"
+                className="text-[.65rem] lg:text-xs font-medium text-neutral-400/60"
               >
                 { time }
               </p>
@@ -204,7 +228,7 @@ const MessageOther = ({
   )
 }
 
-const MessageMe = ({
+const InitiatorMessage = ({
   msg,
   msgStatus,
   time,
@@ -212,7 +236,7 @@ const MessageMe = ({
   isLastOfGroup,
   isLastMessage,
   disableScroll,
-}: MessageMeProps) => {
+}: InitiatorMessageProps) => {
   const [showMenu, setShowMenu] = useState<Boolean>(false);
 
   const handleMsgAction = (e: React.MouseEvent<HTMLParagraphElement>) => {
@@ -234,14 +258,14 @@ const MessageMe = ({
           <div
             onContextMenu={ handleMsgAction }
             className={cn(
-              "max-w-[32rem] py-2.5 px-3 rounded-xl text-sm font-semibold " +
+              "max-w-[24rem] lg:max-w-[32rem] py-2.5 px-3 rounded-xl text-xs lg:text-sm font-semibold " +
               "bg-yellow-200/60 text-neutral-800 selection:bg-neutral-800 selection:text-yellow-200",
               isLastOfGroup ? "rounded-br-sm" : ""
             )}
           >
-            <p>
+            <div>
               { msg }
-            </p>
+            </div>
             {reactions.length > 0 && (
               <div
                 className="text-right mt-2"
@@ -251,8 +275,8 @@ const MessageMe = ({
                     key={ index }
                     className="inline-block mx-1 p-1 rounded-lg bg-yellow-300/60 cursor-pointer"
                   >
-                      { reaction.emoji }
-                    </span>
+                    { reaction.emoji }
+                  </span>
                 ))}
               </div>
             )}
@@ -271,7 +295,7 @@ const MessageMe = ({
             className="flex items-center justify-between mt-1 mx-2"
           >
             <p
-              className="text-xs font-medium text-neutral-400/60"
+              className="text-[.65rem] lg:text-xs font-medium text-neutral-400/60"
             >
               { time }
             </p>
@@ -279,7 +303,7 @@ const MessageMe = ({
               <div
                 className="flex items-center"
               >
-                {msgStatus !== MessageStatus.PENDING && (
+                {msgStatus !== ConversationMessageStatus.PENDING && (
                   <div
                     className="mr-[.1rem]"
                   >
@@ -335,7 +359,7 @@ const MessageActionMenu = ({
           )}
         )}
         <div
-          className="w-8 h-8 ml-1 flex items-center justify-center rounded-full text-lg
+          className="w-8 h-8 ml-1 flex items-center justify-center rounded-full
           bg-neutral-200/60 cursor-pointer"
         >
           <FiPlus
@@ -343,7 +367,9 @@ const MessageActionMenu = ({
           />
         </div>
       </div>
-      <div>
+      <div
+        className="p-2"
+      >
         {Object.keys(messageActionMenuActions).map((senderTypeKey) => {
           const actions = messageActionMenuActions[senderTypeKey as keyof typeof messageActionMenuActions];
 
@@ -355,7 +381,7 @@ const MessageActionMenu = ({
                 return senderType === senderTypeKey && (
                   <div
                     key={ index }
-                    className="flex items-center m-2 p-1 rounded-md text-[.8rem] font-medium hover:bg-neutral-200/60 cursor-default"
+                    className="flex items-center p-2 rounded-md text-xs lg:text-[.8rem] font-medium hover:bg-neutral-200/60 cursor-default"
                   >
                     <div
                       className="ml-1 mr-2"
@@ -364,7 +390,7 @@ const MessageActionMenu = ({
                     </div>
                     <div>
                       {index === 2 ? (
-                        meSentStatus === MessageStatus.READ ? (
+                        meSentStatus === ConversationMessageStatus.READ ? (
                           `${action.label} for me`
                         ) : (
                           `${action.label} for everyone`
@@ -384,11 +410,55 @@ const MessageActionMenu = ({
   )
 };
 
-export const MainChatareaConversation = () => {
+const NewConversationPlate = () => {
+  return (
+    <div
+      className="relative h-full flex flex-col items-center justify-center"
+    >
+      <p
+        className="text-neutral-800 text-xl font-semibold mb-2"
+      >
+        Chatabulous for the fabulous
+      </p>
+      <p
+        className="text-neutral-400 text-sm font-medium"
+      >
+        Select a chat to begin interacting with a conversation!
+      </p>
+      <div
+        className="absolute bottom-12 flex items-center justify-center text-neutral-400 text-xs"
+      >
+        <FiLock />
+        <p
+          className="ml-2"
+        >
+          End-to-end encrypted
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export const MainChatareaConversation = ({
+  data,
+  initiatorUserData,
+  respondentUserData,
+}: Props) => {
   const ref = useRef<HTMLDivElement>(null);
 
-  const [chatSelected, setChatSelected] = useState<Boolean>(true);
   const [actionMenuActive, setActionMenuActive] = useState<Boolean>(false);
+  const [finalThreadDate, setFinalThreadDate] = useState<string>('');
+
+  useEffect(() => {
+
+    if (data && data.threads) { // Add a null check for data and data.threads
+      const threadKeys = Object.keys(data.threads);
+      if (threadKeys.length > 0) {
+        const lastDate = threadKeys[threadKeys.length - 1];
+        setFinalThreadDate(lastDate);
+      }
+    }
+  }, [data]);
 
   useEffect(() => {
     if (actionMenuActive) {
@@ -410,66 +480,63 @@ export const MainChatareaConversation = () => {
       className="h-full flex flex-col-reverse overflow-y-auto custom-scroll"
     >
       {
-        chatSelected ? (
+        data ? (
           <div>
-            {Object.keys(currentConversation).map((date: string) => {
-              const thread = currentConversation[date as keyof typeof currentConversation];
+            {Object.keys(data.threads).map((date: string, index: number, datesArr: string[]) => {
+              const thread = data.threads[date as keyof typeof data];
 
               return (
                 <div
-                  key={ date }
+                  key={ index }
                 >
-                  <ConversationDate
-                    date={ date }
+                  <ThreadDate
+                    date={ toDynamicFormattedDate(date) }
                   />
                   {thread.map((dialogue, subIndex) => (
                     <div
                       key={ subIndex }
                     >
-                      {Object.keys(dialogue).map((userType: string) => {
-                        const group = dialogue[userType as keyof typeof dialogue];
+                      {Object.keys(dialogue).map((userPerspectiveType: string) => {
+                        const group = dialogue[userPerspectiveType as keyof typeof dialogue];
 
                         return (
                           <div
-                            key={ userType }
+                            key={ userPerspectiveType }
                             className="my-4"
                           >
-                            { group && (
-                              group.map((msg, groupMsgIndex) => {
-                                const prevMsg = group[groupMsgIndex - 1];
-                                const nextMsg = group[groupMsgIndex + 1];
+                            { group && group.map((msg, groupMsgIndex) => {
+                              const nextMsg = group[groupMsgIndex + 1];
 
-                                return (
-                                  <div
-                                    key={ groupMsgIndex }
-                                  >
-                                    {userType === 'me' ? (
-                                      <MessageMe
-                                        msg={ msg.text }
-                                        msgStatus={ msg.status }
-                                        // check if time is the same as the next time
-                                        time={ msg.time === nextMsg?.time ? '' : msg.time }
-                                        reactions={ msg.reactions }
-                                        isLastOfGroup={ groupMsgIndex === group.length - 1 }
-                                        isLastMessage={ date === Object.keys(currentConversation)[Object.keys(currentConversation).length - 1] && subIndex === thread.length - 1 && groupMsgIndex === group.length - 1 }
-                                        disableScroll={ setActionMenuActive }
-                                      />
-                                    ) : (
-                                      <MessageOther
-                                        name={ current.other.name }
-                                        img={ current.other.img }
-                                        msg={ msg.text }
-                                        // check if time is the same as the next time
-                                        time={ msg.time === nextMsg?.time ? '' : msg.time }
-                                        reactions={ msg.reactions }
-                                        isLastOfGroup={ groupMsgIndex === group.length - 1 }
-                                        disableScroll={ setActionMenuActive }
-                                      />
-                                    )}
-                                  </div>
-                                )
-                              })
-                            )}
+                              return (
+                                <div
+                                  key={ groupMsgIndex }
+                                >
+                                  {userPerspectiveType === 'initiator' ? (
+                                    <InitiatorMessage
+                                      msg={ msg.text }
+                                      msgStatus={ msg.status }
+                                      // check if time is the same as the next time
+                                      time={ msg.time === nextMsg?.time ? '' : msg.time }
+                                      reactions={ msg.reactions }
+                                      isLastOfGroup={ groupMsgIndex === group.length - 1 }
+                                      isLastMessage={ date === Object.keys(data)[Object.keys(data).length - 1] && subIndex === thread.length - 1 && groupMsgIndex === group.length - 1 }
+                                      disableScroll={ setActionMenuActive }
+                                    />
+                                  ) : (
+                                    <RespondentMessage
+                                      name={ respondentUserData ? respondentUserData.name : 'User' }
+                                      img={ respondentUserData ? respondentUserData.img : placeholderAvatar }
+                                      msg={ msg.text }
+                                      // check if time is the same as the next time
+                                      time={ msg.time === nextMsg?.time ? '' : msg.time }
+                                      reactions={ msg.reactions }
+                                      isLastOfGroup={ groupMsgIndex === group.length - 1 }
+                                      disableScroll={ setActionMenuActive }
+                                    />
+                                  )}
+                                </div>
+                              )})
+                            }
                           </div>
                         )
                       })}
@@ -478,32 +545,29 @@ export const MainChatareaConversation = () => {
                 </div>
               )}
             )}
+            {respondentUserData && respondentUserData?.typingTo === initiatorUserData?.id && (
+              <div>
+                {finalThreadDate !== getDate() && (
+                  <ThreadDate
+                    date="Today"
+                  />
+                )}
+                <div>
+                  <RespondentMessage
+                    name={ respondentUserData ? respondentUserData.name : 'User' }
+                    img={ respondentUserData ? respondentUserData.img : placeholderAvatar }
+                    msg=""
+                    time={ getFormatted12HourTime() }
+                    reactions={ [] }
+                    isLastOfGroup={ true }
+                    disableScroll={ setActionMenuActive }
+                  />
+                </div>
+              </div>
+            )}
           </div>
         ) : (
-          <div
-            className="relative h-full flex flex-col items-center justify-center"
-          >
-            <p
-              className="text-neutral-800 text-xl font-semibold mb-2"
-            >
-              Chatabulous for the fabulous
-            </p>
-            <p
-              className="text-neutral-400 text-sm font-medium"
-            >
-              Select a chat to begin interacting with a conversation!
-            </p>
-            <div
-              className="absolute bottom-12 flex items-center justify-center text-neutral-400 text-xs"
-            >
-              <FiLock />
-              <p
-                className="ml-2"
-              >
-                End-to-end encrypted
-              </p>
-            </div>
-          </div>
+          <NewConversationPlate />
         )
       }
     </div>

@@ -17,7 +17,7 @@ export const MainChatareaSearchbar = () => {
         <input
           type="text"
           placeholder="Search"
-          className="bg-transparent w-full ml-2 mr-10 outline-none text-sm placeholder-neutral-400"
+          className="bg-transparent w-full ml-2 mr-10 outline-none text-xs lg:text-sm placeholder-neutral-400"
         />
         <div
           className="flex items-center justify-center absolute right-4 text-neutral-400 text-sm"

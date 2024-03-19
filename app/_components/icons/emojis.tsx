@@ -3098,7 +3098,7 @@ export const Emoji = ({
 }: EmojiProps) => {
   return (
     <div
-      className="w-9 h-9 text-center leading-9 rounded-md text-lg
+      className="w-9 h-9 flex items-center justify-center rounded-md text-sm lg:text-lg
       hover:bg-neutral-200/60 cursor-default"
     >
       <p>

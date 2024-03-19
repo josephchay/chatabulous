@@ -1,32 +1,91 @@
-"use client";
+import { cn } from "@/lib/utils";
+import { FiArrowLeft } from "react-icons/fi";
 
-import {current} from "@/app/(main)/(chatarea)/(engagement)/data";
-import {MainChatareaSearchbar} from "@/app/(main)/(chatarea)/(engagement)/chatarea-searchbar";
-import {MainChatareaHeader} from "@/app/(main)/(chatarea)/(engagement)/chatarea-header";
-import {MainChatareaConversation} from "@/app/(main)/(chatarea)/(engagement)/chatarea-conversation";
-import {MainChatareaForm} from "@/app/(main)/(chatarea)/(engagement)/chatarea-form";
-import {useRef} from "react";
+import { UserDraftInterface, UserInterface } from "@/app/data/users";
+import { MainChatareaSearchbar } from "@/app/(main)/(chatarea)/(engagement)/chatarea-searchbar";
+import { MainChatareaHeader } from "@/app/(main)/(chatarea)/(engagement)/chatarea-header";
+import { MainChatareaForm } from "@/app/(main)/(chatarea)/(engagement)/chatarea-form";
+import { ConversationInfoInterface } from "@/app/interfaces/conversation-info";
+import { ConversationInterface } from "@/app/interfaces/conversation";
+import { MainChatareaConversation } from "@/app/(main)/(chatarea)/(engagement)/chatarea-conversation";
+import useBetterMediaQuery from "@/app/hooks/useBetterMediaQuery";
 
-export const MainChatareaEngagement = () => {
+interface ChatareaEngagementBackButtonInterface {
+  onBack: () => void;
+}
+
+interface ChatareaEngagementInterface {
+  smallScreenVisible: boolean;
+  onBack: () => void;
+  user: UserInterface;
+  currentData?: ConversationInfoInterface;
+  conversationData?: ConversationInterface;
+  setUserDraft: (draft: UserDraftInterface) => void;
+}
+
+const ChatareaEngagementBackButton = ({
+  onBack,
+}: ChatareaEngagementBackButtonInterface) => {
   return (
     <div
-      className="flex flex-col h-full w-5/6"
+      onClick={ onBack }
+      className="p-2 rounded-lg cursor-pointer bg-neutral-200/40 hover:bg-neutral-200/60 text-neutral-800 transition-colors"
+    >
+      <FiArrowLeft
+        size={ 16 }
+      />
+    </div>
+  );
+}
+
+export const MainChatareaEngagement = ({
+  smallScreenVisible,
+  onBack,
+  user,
+  currentData,
+  conversationData,
+  setUserDraft,
+}: ChatareaEngagementInterface) => {
+  const isLgScreen = useBetterMediaQuery('(min-width: 1024px)');
+
+  return (
+    <div
+      className={cn(
+        "w-full im:w-4/5 lg:w-5/6 h-full flex-col",
+        smallScreenVisible ? "flex" : "hidden",
+      )}
     >
       <div
-        className="flex justify-end my-4 mr-6"
+        className="flex items-center justify-between im:justify-end my-4 mx-6"
       >
+        {!isLgScreen && (
+          <ChatareaEngagementBackButton
+            onBack={ onBack }
+          />
+        )}
         <MainChatareaSearchbar />
       </div>
       <MainChatareaHeader
-        contactName={ current.other.name }
-        lastSeen={ current.other.lastSeen }
+        contactName={ currentData?.other.name }
+        contactStatus={ currentData?.other.status }
+        contactLastSeenDuration={ currentData?.other.lastSeenDuration }
       />
       <div
         className="flex flex-col overflow-hidden h-full mt-4 mb-6 mx-6 rounded-xl border border-neutral-400/60"
       >
-        <MainChatareaConversation />
-        <MainChatareaForm />
+        <MainChatareaConversation
+          data={ conversationData }
+          initiatorUserData={ currentData?.me }
+          respondentUserData={ currentData?.other }
+        />
+        {conversationData && (
+          <MainChatareaForm
+            currentData={ currentData }
+            hasDraft={ user.drafts.some(d => d.id === currentData?.other.id) }
+            setDraft={ (draft: UserDraftInterface) => setUserDraft(draft) }
+          />
+        )}
       </div>
     </div>
-  )
-}
+  );
+};

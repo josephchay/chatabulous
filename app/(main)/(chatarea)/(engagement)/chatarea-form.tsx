@@ -1,10 +1,15 @@
+import {useEffect, useRef, useState} from "react";
 import {FiMic, FiPaperclip, FiSmile} from "react-icons/fi";
 import TextareaAutosize from "react-textarea-autosize";
 
-import {attachmentItems, current} from "@/app/(main)/(chatarea)/(engagement)/data";
-import {Emoji, EmojiRow, standard} from "@/app/_components/icons/emojis";
-import {useEffect, useRef, useState} from "react";
-import {useClickOutside} from "@/app/_hooks/useClickOutside";
+import { attachmentItems, inputField } from "@/app/(main)/(chatarea)/(engagement)/data";
+import { Emoji, EmojiRow, standard } from "@/app/_components/icons/emojis";
+import { useClickOutside } from "@/app/hooks/useClickOutside";
+import useBetterMediaQuery from "@/app/hooks/useBetterMediaQuery";
+import { Catalogue } from "@/app/_components/lists/catalogue";
+import { ConversationInfoInterface } from "@/app/interfaces/conversation-info";
+import { UserDraftInterface } from "@/app/data/users";
+import { getFormatted12HourTime } from "@/app/utils/datetime";
 
 interface EmojiMenuProps {
   items: string[];
@@ -12,14 +17,10 @@ interface EmojiMenuProps {
   setOpen: (open: boolean) => void;
 }
 
-interface AttachmentMenuProps {
-  items:  {icon: JSX.Element, label: string}[];
-  setOpen: (open: boolean) => void;
-}
-
-interface AttachmentProps {
-  icon: JSX.Element;
-  label: string;
+interface ChatareaFormInterface {
+  currentData?: ConversationInfoInterface;
+  hasDraft: boolean;
+  setDraft: (draft: UserDraftInterface) => void;
 }
 
 const EmojiMenu = ({
@@ -36,7 +37,7 @@ const EmojiMenu = ({
   return (
     <div
       ref={ ref }
-      className="h-60 w-[25rem] absolute bottom-14 overflow-y-auto custom-scroll rounded-lg bg-neutral-100 p-3 select-none"
+      className="h-60 w-[24rem] lg:w-[24.4rem] absolute bottom-14 overflow-y-auto custom-scroll rounded-lg bg-neutral-100 py-2 pl-2 pr-0 select-none"
     >
       {items.reduce((acc: JSX.Element[][], emoji: string, index: number) => {
         const groupIndex = Math.floor(index / countPerRow);
@@ -60,60 +61,57 @@ const EmojiMenu = ({
   )
 }
 
-const Attachment = ({
-  icon,
-  label,
-}: AttachmentProps) => {
-  return (
-    <div
-      className="flex items-center justify-start p-2 rounded-md text-[.8rem] font-medium hover:bg-neutral-200/60 cursor-default"
-    >
-      <div
-        className="mr-4"
-      >
-        { icon }
-      </div>
-      <div>
-        { label }
-      </div>
-    </div>
-  )
-}
+export const MainChatareaForm = ({
+  currentData,
+  hasDraft,
+  setDraft,
+}: ChatareaFormInterface) => {
+  const isLgScreen = useBetterMediaQuery('(min-width: 1024px)');
 
-const AttachmentMenu = ({
-  items,
-  setOpen,
-}: AttachmentMenuProps) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const [actionIconSize, setActionIconSize] = useState(18);
 
-  useClickOutside(ref, () => {
-    setOpen(false);
-  });
-
-  return (
-    <div
-      ref={ ref }
-      className="absolute bottom-14 flex flex-col rounded-lg p-3 bg-neutral-100 select-none"
-    >
-      {items.map((item: { icon: JSX.Element, label: string }, index: number) => (
-        <Attachment
-          key={ index }
-          icon={ item.icon }
-          label={ item.label }
-        />
-      ))}
-    </div>
-  )
-}
-
-export const MainChatareaForm = () => {
   const [textareaEmpty, setTextareaEmpty] = useState(true);
+  const [textareaValue, setTextareaValue] = useState('');
   const [emojiMenuOpen, setEmojiMenuOpen] = useState(false);
   const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
   const [voiceRecording, setVoiceRecording] = useState(false);
 
+  useEffect(() => {
+    if (hasDraft) {
+      setTextareaEmpty(false);
+    }
+  }, [hasDraft]);
+
+  useEffect(() => {
+    if (isLgScreen) {
+      setActionIconSize(18);
+    } else {
+      setActionIconSize(16);
+    }
+  }, [isLgScreen]);
+
+  useEffect(() => {
+    if (currentData) {
+      const draftContent = currentData?.me.draftContent;
+
+      if (draftContent) {
+        setTextareaValue(draftContent);
+      }
+    }
+  }, [currentData]);
+
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setTextareaEmpty(e.target.value === '');
+    const targetValue = e.target.value;
+
+    setTextareaEmpty(targetValue === '');
+
+    if (currentData) {
+      setDraft({
+        id: currentData.other.id,
+        content: targetValue,
+        time: getFormatted12HourTime(),
+      });
+    }
   }
 
   const toggleEmojiMenu = () => {
@@ -147,7 +145,7 @@ export const MainChatareaForm = () => {
             className="ml-2.5 my-2 p-1.5 rounded-md hover:bg-neutral-200/60"
           >
             <FiSmile
-              size={ 18 }
+              size={ actionIconSize }
               className="text-neutral-800"
             />
           </div>
@@ -165,31 +163,36 @@ export const MainChatareaForm = () => {
             className="my-2 p-1.5 rounded-md hover:bg-neutral-200/60"
           >
             <FiPaperclip
-              size={ 18 }
+              size={ actionIconSize }
               className="text-neutral-800"
             />
           </div>
           {attachmentMenuOpen && (
-            <AttachmentMenu
-              items={ attachmentItems }
-              setOpen={ setAttachmentMenuOpen }
-            />
+            <div
+              className="absolute bottom-14"
+            >
+              <Catalogue
+                isOpen={ attachmentMenuOpen }
+                setIsOpen={ setAttachmentMenuOpen }
+                items={ attachmentItems }
+              />
+            </div>
           )}
         </div>
         <TextareaAutosize
-          placeholder="Type a message..."
-          defaultValue={ current.me.draftText }
-          autoFocus={ true }
-          maxRows={ 4 }
+          placeholder={ inputField.placeholder }
+          value={ textareaValue }
+          autoFocus={ inputField.autoFocus }
+          maxRows={ inputField.maxRows }
           onChange={ handleTextareaChange }
-          className="w-full scrollbar-invisible text-[.8rem] resize-none outline-none font-semibold bg-neutral-100 text-neutral-800 py-4 pl-2 pr-3"
+          className="w-full scrollbar-invisible text-xs im:text-[.8rem] resize-none outline-none font-semibold bg-neutral-100 text-neutral-800 py-4 pl-2 pr-3"
         />
         {textareaEmpty ? (
           <div
             className="my-2 mr-3 p-1.5 rounded-md hover:bg-neutral-200/60"
           >
             <FiMic
-              size={ 18 }
+              size={ actionIconSize }
               onClick={ recordVoice }
               className="text-neutral-800"
             />

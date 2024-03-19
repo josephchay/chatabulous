@@ -1,36 +1,70 @@
-import { recent } from "@/app/(main)/(chatarea)/(selection)/data";
-import { MainChatareaRecent } from "@/app/(main)/(chatarea)/(selection)/chatarea-recent";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+
 import { MainChatareaNewButton } from "@/app/(main)/(chatarea)/(selection)/chatarea-new-button";
 import { MainChatareaSections } from "@/app/(main)/(chatarea)/(selection)/chatarea-sections";
 import { MainChatareaBreadcrumb } from "@/app/(main)/(chatarea)/(selection)/main-chatarea-breadcrumb";
 import { MainChatareaSelectedContact } from "@/app/(main)/(chatarea)/(selection)/chatarea-selected-contact";
-import { current } from "@/app/(main)/(chatarea)/(engagement)/data";
+import { MainChatareaRecent } from "@/app/(main)/(chatarea)/(selection)/chatarea-recent";
+import { ConversationInfoInterface } from "@/app/interfaces/conversation-info";
+import { RecentContactInterface } from "@/app/interfaces/recent-contact";
+import { SectionType } from "@/app/enums/section-type";
 
-export const MainChatareaActionArea = () => {
+interface ChatareaActionAreaInterface {
+  smallScreenVisible: boolean;
+  currentData?: ConversationInfoInterface;
+  recentData: RecentContactInterface[];
+  section: SectionType;
+  setSection: (section: SectionType) => void;
+  onRecentLinkClick: (contactIndex: number) => void;
+}
+
+export const MainChatareaActionArea = ({
+  smallScreenVisible,
+  currentData,
+  recentData,
+  section,
+  setSection,
+  onRecentLinkClick,
+}: ChatareaActionAreaInterface) => {
+  const [recentListScrollable, setRecentListScrollable] = useState<boolean>(false);
+
   return (
     <div
-      className="w-1/6 flex flex-col h-full ml-6 select-none"
+      className={cn(
+        "w-full im:w-1/5 lg:w-1/6 h-full im:flex flex-col ml-6 z-50 select-none",
+        smallScreenVisible ? "flex" : "hidden",
+      )}
     >
       <div
         className="mt-6 mb-12"
       >
         <MainChatareaBreadcrumb
-          section={ current.section }
-          engagement={ current.other.name }
+          section={ currentData?.section }
+          engagement={ currentData?.other.name }
         />
       </div>
       <MainChatareaNewButton />
       <div
         className='mt-6 ml-2'
       >
-        <MainChatareaSections />
+        <MainChatareaSections
+          value={ section }
+          setter={ setSection }
+        />
       </div>
-      <MainChatareaSelectedContact
-        name={ current.other.name }
-        img={ current.other.img }
-      />
+      {currentData && (
+        <MainChatareaSelectedContact
+          img={ currentData?.other.img }
+          name={ currentData?.other.name }
+          haveRightMargin={ recentListScrollable }
+        />
+      )}
       <MainChatareaRecent
-        data={ recent }
+        setScrollable={ setRecentListScrollable }
+        data={ recentData }
+        selected={ currentData }
+        onLinkClick={ onRecentLinkClick }
       />
     </div>
   )

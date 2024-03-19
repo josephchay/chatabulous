@@ -32,9 +32,8 @@ export const MenuLink = ({
       <Link
         href={ href }
         className={cn(
-          "flex items-center justify-center p-3 text-2xl no-underline relative w-3/5 h-full transition-colors " +
-          "ease-in-out",
-          isActive ? "bg-neutral-200/60 rounded-lg" : "",
+          "flex items-center justify-center p-3 text-2xl no-underline relative w-3/5 h-full rounded-lg transition-colors ease-in-out",
+          isActive ? "bg-neutral-200/60" : "",
         )}
       >
         <div>
@@ -44,7 +43,7 @@ export const MenuLink = ({
           className="block absolute top-1/2 translate-y-[-50%] md:left-[calc(100%-16px)] rounded-lg text-sm py-2 px-4
           bg-neutral-800 text-neutral-50 opacity-0 invisible transition-all ease-in-out
           group-hover:opacity-100 group-hover:visible group-hover:top-[calc(-100%+20px)] md:group-hover:left-[calc(100%+8px)] md:group-hover:top-[50%]
-          z-50"
+          z-[100]"
         >
           { type }
         </span>

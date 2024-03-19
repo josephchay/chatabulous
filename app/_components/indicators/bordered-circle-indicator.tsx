@@ -8,18 +8,34 @@ import {
 interface BorderedCircleIndicatorProp {
   switchedOn: boolean;
   status?: CircleIndicatorStatus;
+  ping?: boolean;
 }
 
 export const BorderedCircleIndicator = ({
   switchedOn,
   status = CircleIndicatorStatus.EMPHASIS,
+  ping = false
 }: BorderedCircleIndicatorProp) => {
+  const color = getIndicatorColor(CircleIndicatorType.FILLED, switchedOn, status);
+
   return (
     <div
-      className={cn(
-        "rounded-full w-2 h-2 border-2",
-        getIndicatorColor(CircleIndicatorType.BORDERED, switchedOn, status)
+      className="relative w-2 h-2"
+    >
+      <div
+        className={cn(
+          "rounded-full w-full h-full border-2",
+          color,
+        )}
+      >{ /* Circle Indicator */ }</div>
+      {ping && (
+        <div
+          className={cn(
+            "absolute left-0 top-0 w-full h-full rounded-full animate-ping",
+            color,
+          )}
+        >{ /* Ping Effect */ }</div>
       )}
-    >{ /* Circle Indicator */ }</div>
+    </div>
   )
 }

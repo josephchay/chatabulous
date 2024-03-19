@@ -6,13 +6,13 @@ export const MainChatareaNewButton = () => {
       className="flex font-medium cursor-pointer"
     >
       <div
-        className="w-3/4 max-w-40 h-11 flex items-center justify-center rounded-xl text-sm bg-neutral-800 text-neutral-50"
+        className="px-4 h-11 flex items-center justify-center rounded-xl bg-neutral-800 text-neutral-50"
       >
         <FiEdit2
           size={ 18 }
         />
         <span
-          className="ml-2"
+          className="ml-2 text-xs lg:text-sm"
         >
           New Message
         </span>

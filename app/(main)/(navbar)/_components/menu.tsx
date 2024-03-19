@@ -1,12 +1,70 @@
 "use client";
 
-import { useState } from "react";
+import {useEffect, useState} from "react";
 
-import { navigations } from "@/app/(main)/(navbar)/data";
 import { MenuLink } from "@/app/(main)/(navbar)/_components/menu-link";
 import { MenuProfile } from "@/app/(main)/(navbar)/_components/menu-profile";
+import { FiAperture, FiMessageSquare, FiPhone, FiSettings, FiUser } from "react-icons/fi";
+import useBetterMediaQuery from "@/app/hooks/useBetterMediaQuery";
+import {UserInterface} from "@/app/data/users";
 
-export const MainMenu = () => {
+interface MenuInterface {
+  user: UserInterface;
+}
+
+export const MainMenu = ({
+  user,
+}: MenuInterface) => {
+  const isLgScreen = useBetterMediaQuery('(min-width: 1024px)');
+
+  const [navigationIconSize, setNavigationIconSize] = useState(18);
+
+  const navigations = [
+    {
+      name: 'Chats',
+      path: '/',
+      icon: <FiMessageSquare
+        size={ navigationIconSize }
+      />,
+    },
+    {
+      name: 'Calls',
+      path: '/calls',
+      icon: <FiPhone
+        size={ navigationIconSize }
+      />,
+    },
+    {
+      name: 'Statuses',
+      path: '/statuses',
+      icon: <FiAperture
+        size={ navigationIconSize }
+      />,
+    },
+    {
+      name: 'Contacts',
+      path: '/contacts',
+      icon: <FiUser
+        size={ navigationIconSize }
+      />,
+    },
+    {
+      name: 'Settings',
+      path: '/settings',
+      icon: <FiSettings
+        size={ navigationIconSize }
+      />,
+    }
+  ];
+
+  useEffect(() => {
+    if (isLgScreen) {
+      setNavigationIconSize(18);
+    } else {
+      setNavigationIconSize(16);
+    }
+  }, [isLgScreen]);
+
   const [activeLink, setActiveLink] = useState("Chats");
 
   const handleActiveLink = (type: string) => {
@@ -29,7 +87,9 @@ export const MainMenu = () => {
           />
         ))
       }
-      <MenuProfile />
+      <MenuProfile
+        user={ user }
+      />
     </div>
   )
 }
