@@ -1,6 +1,9 @@
 # Chatabulous (Chat Application)
 
+WIP
+
 _Currently only available in web format_
+Main focus only on UX-based UI mockup
 
 ![alt text](image.png)
 
@@ -12,7 +15,7 @@ Beyond aesthetics, our platform boasts user-friendly features, ensuring seamless
 From expressive emojis to personalized themes, **Chatabulous** transforms communication into a visually captivating and
 effortlessly user-friendly experience, setting new standards for the art of chatting.
 
-## Devepment
+## Development
 
 Install dependencies:
 ```bash
